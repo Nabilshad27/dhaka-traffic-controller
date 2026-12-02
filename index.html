@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dhaka Traffic Controller</title>
 <meta name="description" content="Run a busy Dhaka junction. Watch the AI officer, then take over.">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@400;500;700;800&family=Bungee&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0b0e11;--panel:#12181c;--line:#26343a;--ink:#f2f6f5;--muted:#a9b8b5;--blue:#5aa9ff;--sun:#fde68a;--go:#4ade80;--stop:#ff6b6b}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font-family:"Space Grotesk",system-ui,sans-serif;padding:16px;min-height:100vh}
+body{background:var(--bg);color:var(--ink);font-family:"Baloo Da 2",system-ui,sans-serif;padding:16px;min-height:100vh}
 .app{max-width:1060px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
 header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
 h1{font-size:clamp(22px,3.4vw,32px);letter-spacing:-.02em}
 h1 em{font-style:normal;color:var(--blue)}
-.tag{font:12px "Space Mono",monospace;color:var(--muted)}
+.tag{font:12px "Baloo Da 2",monospace;color:var(--muted)}
 .stage{position:relative;width:100%;max-width:min(720px,calc(100vh - 100px));justify-self:center}
 #c{display:block;width:100%;aspect-ratio:1;border-radius:12px;border:1px solid var(--line);touch-action:manipulation;cursor:pointer}
 .over{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(6,9,11,.86);border-radius:12px;text-align:center;padding:24px}
@@ -22,12 +22,12 @@ h1 em{font-style:normal;color:var(--blue)}
 .over h2{font-size:34px;color:var(--sun)}
 aside{display:flex;flex-direction:column;gap:12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
-.label{font:11px "Space Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.label{font:11px "Baloo Da 2",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .stats b{display:block;font-size:26px;color:var(--blue)}
 .bar{height:14px;background:#1d272c;border-radius:7px;overflow:hidden;margin-top:8px}
 .bar i{display:block;height:100%;width:0;background:var(--go)}
-button{font:700 14px "Space Grotesk",system-ui,sans-serif;background:#1a2328;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:11px 12px;cursor:pointer}
+button{font:700 14px "Baloo Da 2",system-ui,sans-serif;background:#1a2328;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:11px 12px;cursor:pointer}
 button:hover{border-color:var(--blue)}
 button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 .primary{background:var(--blue);border-color:var(--blue);color:#07111c;width:100%;font-size:16px}
@@ -45,7 +45,7 @@ button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 #mood{font-weight:700;font-size:14px}
 .volume{display:flex;align-items:center;gap:10px;margin-top:10px}
 .volume input{flex:1;min-width:0;height:28px;accent-color:var(--blue);cursor:pointer}
-.volume output{font:12px "Space Mono",monospace;color:var(--muted);width:38px;text-align:right}
+.volume output{font:12px "Baloo Da 2",monospace;color:var(--muted);width:38px;text-align:right}
 #help{width:100%}
 .intro{position:fixed;inset:0;z-index:10;display:none;overflow:auto;padding:16px;background:rgba(5,8,10,.84)}
 .intro.show{display:flex}
@@ -56,15 +56,25 @@ button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 .intro li{display:grid;grid-template-columns:34px 1fr;gap:10px;font-size:14px;line-height:1.45}
 .intro li i{font-style:normal;font-size:20px;text-align:center}
 .intro li b{display:block;color:var(--sun)}
-.intro .row{margin-top:8px;position:sticky;bottom:-16px;background:var(--panel);padding:10px 0 20px;margin-bottom:-16px}
+.intro .row{margin-top:8px;position:sticky;bottom:-16px;background:var(--panel);padding:10px 0 24px;gap:12px;margin-bottom:-16px}
 .intro .primary{width:auto}
 @media (max-width:420px){.intro .row{grid-template-columns:1fr}}
-.poster{text-align:center;border:3px solid #b91c1c;outline:3px solid var(--sun);border-radius:10px;padding:14px 10px;margin:3px 3px 14px;color:#4c0b0b;
-  background:repeating-conic-gradient(from 0deg at 50% 110%,#fbbf24 0 7deg,#fde047 7deg 14deg)}
-.poster span{display:block;font:700 11px "Space Mono",monospace;letter-spacing:.14em;text-transform:uppercase}
-.poster h2{font-size:clamp(30px,8vw,48px);line-height:1.02;margin:6px 0;color:#b91c1c;text-shadow:3px 3px 0 #fff,6px 6px 0 rgba(76,11,11,.35)}
-.intro .sheet h3{font-size:18px}
-button small{display:block;font:400 11px "Space Mono",monospace;opacity:.75;margin-top:2px}
+.poster{position:relative;overflow:hidden;text-align:center;border:3px dashed #5eead4;border-radius:22px;padding:16px 12px 30px;margin-bottom:14px;color:#e9fffb;
+  background:radial-gradient(circle at 15% 20%,rgba(244,114,182,.45),transparent 42%),radial-gradient(circle at 88% 30%,rgba(94,234,212,.35),transparent 45%),linear-gradient(160deg,#2a1458,#12103a 55%,#073b45)}
+.poster::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;background:repeating-linear-gradient(90deg,#f8fafc 0 22px,#1b1b2f 22px 40px)}
+.poster span{display:block;font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#99f6e4}
+.poster h2{font-family:Bungee,"Baloo Da 2",cursive;font-weight:400;font-size:clamp(24px,7.3vw,50px);line-height:1.05;margin:8px 0;color:#c6ff4d;text-shadow:3px 3px 0 #ff3d8b,6px 6px 0 #4c1d95;transform:rotate(-2deg)}
+.intro .sheet h3{font-family:Bungee,"Baloo Da 2",cursive;font-weight:400;font-size:19px;color:#c6ff4d}
+.intro .row button{font-weight:800;font-size:clamp(21px,5.6vw,27px);line-height:1.15;min-height:92px;padding:14px 12px;border-radius:18px;border:3px solid #0b0e11;transition:transform .12s}
+.intro .row #start{background:#ff3d8b;color:#fff;box-shadow:0 6px 0 #8f1850}
+.intro .row #watch{background:#c6ff4d;color:#17240a;box-shadow:0 6px 0 #5d7f14}
+.intro .row button:hover{transform:translateY(-2px) rotate(-1deg)}
+.intro .row button:active{transform:translateY(4px);box-shadow:none}
+.intro .row button small{font-size:14px;opacity:.85}
+h1,#take,#again,.over h2{font-family:Bungee,"Baloo Da 2",cursive;font-weight:400}
+h1{font-size:clamp(20px,3vw,29px)}
+button small{display:block;font:500 13px "Baloo Da 2",sans-serif;opacity:.8;margin-top:2px}
+@media (prefers-reduced-motion:reduce){.intro .row button{transition:none}.intro .row button:hover{transform:none}}
 #rank{font-size:22px;font-weight:700;color:var(--go)}
 #msg{min-height:42px;font-size:14px;line-height:1.5;margin-top:6px;color:var(--sun)}
 @media (max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.stage{max-width:720px}}
@@ -376,7 +386,7 @@ function dot(x,y,r,fill){ g.fillStyle=fill; g.beginPath(); g.arc(x,y,r,0,7); g.f
 function signals(){
   const bars={N:[MID+4,BOX_IN-32,HALF-4,6],S:[BOX_IN,BOX_OUT+26,HALF-4,6],W:[BOX_IN-32,BOX_IN,6,HALF-4],E:[BOX_OUT+26,MID+4,6,HALF-4]};
   const lamps={N:[BOX_OUT+32,BOX_IN-32],S:[BOX_IN-32,BOX_OUT+32],W:[BOX_IN-32,BOX_IN-32],E:[BOX_OUT+32,BOX_OUT+32]};
-  g.font='700 13px "Space Mono",monospace'; g.textAlign='center'; g.textBaseline='middle';
+  g.font='700 13px "Baloo Da 2",monospace'; g.textAlign='center'; g.textBaseline='middle';
   for(const a of APPS){
     const col=signal[a]?'#4ade80':'#ff6b6b';
     g.fillStyle=col; g.fillRect(...bars[a]);
@@ -421,7 +431,7 @@ function vehicle(c){
     box(x,y,L,W,8,c.tint); box(x+11,y+4,19,W-8,4,'rgba(10,20,30,.55)');
   }
   g.restore();
-  if(c.wait>13&&c.argue<=0){ g.fillStyle='#ff6b6b'; g.font='700 18px "Space Grotesk",sans-serif'; g.textAlign='center'; g.fillText('!',r.x+r.w/2,r.y-5); }
+  if(c.wait>13&&c.argue<=0){ g.fillStyle='#ff6b6b'; g.font='700 18px "Baloo Da 2",sans-serif'; g.textAlign='center'; g.fillText('!',r.x+r.w/2,r.y-5); }
 }
 function barricade(){
   if(!vip) return;
@@ -433,7 +443,7 @@ function barricade(){
     if(w>h) g.fillRect(x+i*w/6,y,w/6,h); else g.fillRect(x,y+i*h/6,w,h/6);
   }
   box(x+w/2-18,y+h/2-10,36,20,4,'#0b0e11');
-  g.fillStyle='#fde68a'; g.font='700 13px "Space Mono",monospace'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('VIP',x+w/2,y+h/2+1);
+  g.fillStyle='#fde68a'; g.font='700 13px "Baloo Da 2",monospace'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('VIP',x+w/2,y+h/2+1);
 }
 function weather(){
   if(rain<=0) return;
@@ -451,7 +461,7 @@ function notices(){
   const list=[];
   if(vip) list.push(vip.warn>0?'VIP IN '+Math.ceil(vip.warn)+'s: '+NAMES[vip.a].toUpperCase():'VIP: '+NAMES[vip.a].toUpperCase()+' CLOSED '+Math.ceil(vip.left)+'s');
   if(rain>0) list.push('MONSOON RAIN');
-  g.font='700 13px "Space Mono",monospace'; g.textAlign='right'; g.textBaseline='middle';
+  g.font='700 13px "Baloo Da 2",monospace'; g.textAlign='right'; g.textBaseline='middle';
   list.forEach((t,i)=>{
     const w=g.measureText(t).width+22, y=46+i*32;
     box(SIZE-12-w,y,w,26,13,'rgba(11,14,17,.9)'); g.fillStyle='#fde68a'; g.fillText(t,SIZE-23,y+14);
@@ -465,14 +475,14 @@ function draw(){
   barricade(); nightLight(); signals(); officer(); birds(); weather();
   g.restore();
   notices();
-  g.font='700 14px "Space Grotesk",sans-serif'; g.textAlign='center'; g.textBaseline='middle';
+  g.font='700 14px "Baloo Da 2",sans-serif'; g.textAlign='center'; g.textBaseline='middle';
   for(const b of bubbles){
     const w=g.measureText(b.text).width+18;
     const lift=Math.abs(b.x-MID)<90&&Math.abs(b.y-MID)<60?62:0;
     box(b.x-w/2,b.y-42-lift,w,26,13,'#fde68a'); g.fillStyle='#1a1a1a'; g.fillText(b.text,b.x,b.y-28-lift);
   }
   drawFloaters();
-  g.font='700 14px "Space Grotesk",sans-serif'; g.textBaseline='middle';
+  g.font='700 14px "Baloo Da 2",sans-serif'; g.textBaseline='middle';
   box(12,12,ai?112:78,28,14,'rgba(11,14,17,.85)');
   g.fillStyle=ai?'#5aa9ff':'#4ade80'; g.textAlign='left'; g.fillText(ai?'AI ON DUTY':'YOU',26,27);
 }
@@ -547,6 +557,8 @@ function loop(now){
 }
 reset();
 openIntro(true);
+/* Repaint the shop signs once the web font has arrived. */
+if(document.fonts) document.fonts.load('700 11px "Baloo Da 2"','চা স্টল Dhaka').then(()=>bgCache=null).catch(()=>{});
 requestAnimationFrame(loop);
 </script>
 </body>

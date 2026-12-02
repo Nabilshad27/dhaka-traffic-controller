@@ -30,7 +30,7 @@ function paintBackground(){
       const [label,col]=signs[i%signs.length];
       const sw=w-48, sx=ox?x+w-sw-8:x+8;
       rr(sx,y+h-36,sw,24,4,col);
-      b.fillStyle='#fff'; b.font='700 11px "Noto Sans Bengali","Nirmala UI",sans-serif'; b.textAlign='center'; b.textBaseline='middle';
+      b.fillStyle='#fff'; b.font='700 12px "Baloo Da 2","Nirmala UI",sans-serif'; b.textAlign='center'; b.textBaseline='middle';
       b.fillText(label,sx+sw/2,y+h-23,sw-6);
     }
   }
@@ -212,7 +212,7 @@ function effects(dt){
   floaters=floaters.filter(f=>{ f.y-=28*dt; return (f.t-=dt)>0; });
 }
 function drawFloaters(){
-  g.font='700 20px "Space Grotesk",sans-serif'; g.textAlign='center'; g.textBaseline='middle';
+  g.font='700 20px "Baloo Da 2",sans-serif'; g.textAlign='center'; g.textBaseline='middle';
   for(const f of floaters){
     g.globalAlpha=Math.min(1,f.t); g.lineWidth=4; g.strokeStyle='#0b0e11';
     g.strokeText(f.text,f.x,f.y); g.fillStyle=f.col; g.fillText(f.text,f.x,f.y); g.globalAlpha=1;
