@@ -187,14 +187,14 @@ aside #take{font-size:23px}
   </aside>
   <aside class="right">
     <div class="card">
-      <span class="label">Signals (tap a road or arrow keys)</span>
+      <span class="label">Signals (tap, WASD or arrows)</span>
       <div class="pad">
-        <span></span><button data-a="N">North</button><span></span>
-        <button data-a="W">West</button><button id="stopall">All stop</button><button data-a="E">East</button>
-        <span></span><button data-a="S">South</button><span></span>
+        <span></span><button data-a="N">North<small>W &uarr;</small></button><span></span>
+        <button data-a="W">West<small>A &larr;</small></button><button id="stopall">All stop<small>Space</small></button><button data-a="E">East<small>D &rarr;</small></button>
+        <span></span><button data-a="S">South<small>S &darr;</small></button><span></span>
       </div>
       <div class="row"><button id="ns">North + South</button><button id="ew">East + West</button></div>
-      <button id="whistle">Police whistle (W)</button>
+      <button id="whistle">Police whistle (Q)</button>
       <div class="row"><button id="sfx">Effects: on</button><button id="music">Music: on</button></div>
       <label class="volume"><span class="label">Volume</span><input type="range" id="vol" min="0" max="100" step="5"><output id="volnum" for="vol"></output></label>
       <div class="row" style="grid-template-columns:1fr"><button id="pause">Pause</button></div>
@@ -211,9 +211,9 @@ aside #take{font-size:23px}
     <h3>How to play</h3>
     <p>You are on traffic duty. Move as many vehicles as you can before the city jams.</p>
     <ol>
-      <li><i aria-hidden="true">🚦</i><span><b>Control the signals</b>Tap a road, use the arrow keys or the signal buttons. Space stops everyone.</span></li>
+      <li><i aria-hidden="true">🚦</i><span><b>Control the signals</b>Tap a road, use WASD or the arrow keys, or press the signal buttons. Space stops everyone.</span></li>
       <li><i aria-hidden="true">✋</i><span><b>Clear the middle first</b>Stop all, wait, then switch. Buses and bikes push in, and crossing vehicles end up arguing.</span></li>
-      <li><i aria-hidden="true">📣</i><span><b>Blow the whistle</b>Press W or the whistle button to break up arguments. It needs time to recharge.</span></li>
+      <li><i aria-hidden="true">📣</i><span><b>Blow the whistle</b>Press Q or the whistle button to break up arguments. It needs time to recharge.</span></li>
       <li><i aria-hidden="true">🚑</i><span><b>Watch for trouble</b>Get ambulances through fast. Expect pushcarts, VIP road closures and monsoon rain.</span></li>
       <li><i aria-hidden="true">😤</i><span><b>Mind the tension bar</b>Long waits fill it up. When it is full, you get a total jam.</span></li>
     </ol>
@@ -553,7 +553,7 @@ function hud(){
   const t=$('tension'); t.style.width=tension+'%';
   t.style.background=tension<45?'#4ade80':tension<75?'#fde68a':'#ff6b6b';
   const w=$('whistle'); w.disabled=ai||over||whistleCd>0;
-  w.textContent=ai?'Police whistle (take over first)':whistleCd>0?'Whistle ready in '+Math.ceil(whistleCd)+'s':'Police whistle (W)';
+  w.textContent=ai?'Police whistle (take over first)':whistleCd>0?'Whistle ready in '+Math.ceil(whistleCd)+'s':'Police whistle (Q)';
 }
 
 $('take').onclick=toggleMode;
@@ -604,9 +604,11 @@ $('help').onclick=()=>openIntro(false);
 addEventListener('keydown',e=>{
   if(introOpen){ if(e.key==='Escape') dismissIntro(); return; }
   if(e.target.tagName==='INPUT') return;
-  const k={ArrowUp:'N',ArrowRight:'E',ArrowDown:'S',ArrowLeft:'W'}[e.key];
-  if(k){ e.preventDefault(); flip(k); }
-  else if(e.code==='KeyW'&&!ai){ useWhistle(); }
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
+  /* Physical key positions, so WASD works on any keyboard language. */
+  const k={ArrowUp:'N',ArrowRight:'E',ArrowDown:'S',ArrowLeft:'W',KeyW:'N',KeyD:'E',KeyS:'S',KeyA:'W'}[e.code];
+  if(k){ e.preventDefault(); if(!e.repeat) flip(k); }
+  else if(e.code==='KeyQ'&&!ai){ useWhistle(); }
   else if(e.code==='Space'&&e.target.tagName!=='BUTTON'){ e.preventDefault(); pair(null); }
 });
 

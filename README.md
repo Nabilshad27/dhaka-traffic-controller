@@ -17,9 +17,9 @@ A browser game about running one very busy Dhaka junction. An AI officer plays w
 
 | Control | Action |
 |---|---|
-| Tap a road, or arrow keys | Switch that road's signal |
+| Tap a road, WASD or arrow keys | Switch that road's signal (W north, A west, S south, D east) |
 | Space | Stop all roads |
-| W | Police whistle |
+| Q | Police whistle |
 
 Let crossing traffic clear the middle before switching. If city tension fills up, the junction jams.
 
