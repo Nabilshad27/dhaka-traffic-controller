@@ -1,124 +1,17 @@
 'use strict';
-/* Street scenery, the traffic officer, weather light and small animations. Uses g, box and dot from the game. */
-let bgCache=null;
-function seeded(n){ return ()=>(n=(n*16807)%2147483647)/2147483647; }
-
-function paintBackground(){
-  const c=document.createElement('canvas'); c.width=c.height=SIZE;
-  const b=c.getContext('2d'), rnd=seeded(71);
-  const rr=(x,y,w,h,r,f)=>{ b.fillStyle=f; b.beginPath(); b.roundRect(x,y,w,h,r); b.fill(); };
-  const circ=(x,y,r,f)=>{ b.fillStyle=f; b.beginPath(); b.arc(x,y,r,0,7); b.fill(); };
-  b.fillStyle='#4a4036'; b.fillRect(0,0,SIZE,SIZE);
-
-  const walls=['#b5654a','#4f7d92','#c19a4b','#7e648f','#5f8f77','#a85f6b','#d08a5a','#6c7f9e'];
-  const signs=[['চা স্টল','#b91c1c'],['মিষ্টি ঘর','#7c3aed'],['ফার্মেসি','#047857'],['বিরিয়ানি','#c2410c'],['মোবাইল','#1d4ed8'],['দর্জি','#a21caf'],['বই ঘর','#0f766e'],['ফলের দোকান','#4d7c0f']];
-  let n=0;
-  for(const [ox,oy] of [[0,0],[464,0],[0,464],[464,464]]){
-    for(let r=0;r<2;r++) for(let k=0;k<2;k++){
-      const x=ox+8+k*122, y=oy+8+r*122, w=114, h=114, i=n++;
-      rr(x+5,y+6,w,h,6,'rgba(0,0,0,.35)');
-      rr(x,y,w,h,6,walls[(i*3)%walls.length]);
-      rr(x+7,y+7,w-14,h-14,4,'rgba(255,255,255,.14)');
-      rr(x+11,y+11,w-22,h-22,3,'rgba(0,0,0,.16)');
-      if(i%3===0){ circ(x+34,y+36,17,'#27363d'); circ(x+34,y+36,12,'#3c5560'); circ(x+34,y+36,4,'#27363d'); }
-      else { rr(x+18,y+20,30,22,3,'#cfd8dc'); circ(x+33,y+31,8,'#90a4ae'); }
-      if(i%2){
-        b.strokeStyle='#e5e7eb'; b.lineWidth=1; b.beginPath(); b.moveTo(x+56,y+30); b.lineTo(x+100,y+30); b.stroke();
-        ['#ef4444','#fbbf24','#38bdf8','#f472b6'].forEach((col,j)=>rr(x+58+j*11,y+31,8,13,1,col));
-      } else for(let p=0;p<5;p++){ const px=x+62+rnd()*36, py=y+22+rnd()*24; circ(px,py,7,'#2f6b45'); circ(px-2,py-2,3,'#58a36b'); }
-      rr(x+66,y+66,28,26,3,'#8d6e63'); rr(x+70,y+70,20,18,2,'#5d4037');
-      const [label,col]=signs[i%signs.length];
-      const sw=w-48, sx=ox?x+w-sw-8:x+8;
-      rr(sx,y+h-36,sw,24,4,col);
-      b.fillStyle='#fff'; b.font='700 12px "Baloo Da 2","Nirmala UI",sans-serif'; b.textAlign='center'; b.textBaseline='middle';
-      b.fillText(label,sx+sw/2,y+h-23,sw-6);
-    }
-  }
-  b.fillStyle='#b9b2a4';
-  b.fillRect(BOX_IN-16,0,HALF*2+32,SIZE); b.fillRect(0,BOX_IN-16,SIZE,HALF*2+32);
-  b.strokeStyle='rgba(0,0,0,.18)'; b.lineWidth=1; b.beginPath();
-  for(let p=0;p<SIZE;p+=14){
-    for(const q of [BOX_IN-16,BOX_OUT]){ b.moveTo(q,p); b.lineTo(q+16,p); b.moveTo(p,q); b.lineTo(p,q+16); }
-  }
-  b.stroke();
-  b.fillStyle='#2e3338'; b.fillRect(BOX_IN,0,HALF*2,SIZE); b.fillRect(0,BOX_IN,SIZE,HALF*2);
-  for(let i=0;i<2600;i++){
-    const along=rnd()*SIZE, across=BOX_IN+rnd()*HALF*2;
-    b.fillStyle=rnd()<.5?'rgba(255,255,255,.07)':'rgba(0,0,0,.2)';
-    if(i%2) b.fillRect(across,along,2,2); else b.fillRect(along,across,2,2);
-  }
-  for(let p=0;p<SIZE;p+=12){
-    if(p>BOX_IN-20&&p<BOX_OUT+8) continue;
-    b.fillStyle=(p/12)%2?'#111':'#f2c94c';
-    for(const q of [BOX_IN-3,BOX_OUT]){ b.fillRect(q,p,3,12); b.fillRect(p,q,12,3); }
-  }
-  b.strokeStyle='#e9c85a'; b.lineWidth=2;
-  const ends=[[0,BOX_IN-34],[BOX_OUT+34,SIZE]];
-  for(const [s,e] of ends) for(const o of [-3,3]){
-    b.beginPath(); b.moveTo(MID+o,s); b.lineTo(MID+o,e); b.stroke();
-    b.beginPath(); b.moveTo(s,MID+o); b.lineTo(e,MID+o); b.stroke();
-  }
-  b.strokeStyle='rgba(255,255,255,.4)'; b.setLineDash([12,14]);
-  for(const [s,e] of ends) for(const o of [-53,53]){
-    b.beginPath(); b.moveTo(MID+o,s); b.lineTo(MID+o,e); b.stroke();
-    b.beginPath(); b.moveTo(s,MID+o); b.lineTo(e,MID+o); b.stroke();
-  }
-  b.setLineDash([]);
-  b.fillStyle='rgba(240,240,235,.78)';
-  for(let p=BOX_IN+6;p<BOX_OUT-8;p+=17){
-    for(const q of [BOX_IN-22,BOX_OUT+2]){ b.fillRect(p,q,9,20); b.fillRect(q,p,20,9); }
-  }
-  for(const [x,y] of [[246,40],[246,130],[474,590],[474,680],[40,474],[130,474],[590,246],[680,246]]){
-    circ(x+3,y+4,15,'rgba(0,0,0,.3)'); circ(x,y,15,'#2f6b45'); circ(x-5,y-4,8,'#468c58'); circ(x+5,y+3,6,'#3b7d4e'); circ(x-2,y-6,3,'#7fc08c');
-  }
-  return c;
-}
-function scenery(){
-  if(!bgCache) bgCache=paintBackground();
-  g.drawImage(bgCache,0,0);
-  const walkers=['#ef4444','#38bdf8','#fbbf24','#a78bfa','#34d399','#f472b6'];
-  for(let i=0;i<14;i++){
-    const side=i%4, dir=i%3?1:-1, speed=(11+i%5*4)*(rain>0?1.7:1);
-    const span=BOX_IN-34, p=((i*53+time*speed*dir)%span+span)%span;
-    const far=i%8<4?p:SIZE-p, edge=side%2?BOX_OUT+9:BOX_IN-9;
-    const x=side<2?edge:far, y=side<2?far:edge;
-    dot(x+2,y+2,5,'rgba(0,0,0,.3)'); dot(x,y,5,walkers[i%6]);
-    dot(x,y,2.6,'#2b1d14');
-    if(rain>0&&i%2){ dot(x,y,7,walkers[(i+2)%6]); dot(x,y,1.5,'#111'); }
-  }
-}
+/* Birds, exhaust, the traffic officer and small animations. Uses g, box and dot from the game. */
 function birds(){
   if(rain>0) return;
   const t=time%23; if(t>9) return;
-  g.strokeStyle='rgba(15,20,25,.8)'; g.lineWidth=2;
   for(let i=0;i<4;i++){
     const x=t*95-60-i*24, y=120+i%2*20+Math.sin(t*2+i)*8, f=Math.sin(time*11+i)*4;
-    g.beginPath(); g.moveTo(x-7,y-f); g.quadraticCurveTo(x-3,y-2,x,y); g.quadraticCurveTo(x-3,y+2,x-7,y+f); g.stroke();
+    g.lineWidth=2;
+    for(const [dx,dy,col] of [[26,34,'rgba(0,0,0,.18)'],[0,0,'rgba(15,20,25,.85)']]){
+      g.strokeStyle=col; g.beginPath(); g.moveTo(x+dx-7,y+dy-f); g.quadraticCurveTo(x+dx-3,y+dy-2,x+dx,y+dy); g.quadraticCurveTo(x+dx-3,y+dy+2,x+dx-7,y+dy+f); g.stroke();
+    }
   }
 }
 
-/* Day turns to evening and back every 2.5 minutes. */
-function nightLevel(){ return Math.max(0,Math.min(1,.5-Math.cos(time/150*Math.PI*2)*.9)); }
-function glow(x,y,r,rgb,a){
-  const gr=g.createRadialGradient(x,y,0,x,y,r);
-  gr.addColorStop(0,'rgba('+rgb+','+a+')'); gr.addColorStop(1,'rgba('+rgb+',0)');
-  g.fillStyle=gr; g.fillRect(x-r,y-r,r*2,r*2);
-}
-function nightLight(){
-  const n=nightLevel(); if(n<=.02) return;
-  g.fillStyle='rgba(8,14,48,'+(.5*n)+')'; g.fillRect(0,0,SIZE,SIZE);
-  g.save(); g.globalCompositeOperation='lighter';
-  for(const [x,y] of [[248,248],[472,248],[248,472],[472,472],[248,80],[472,640],[80,472],[640,248]]) glow(x,y,70,'255,190,90',.34*n);
-  const face={W:[1,0],E:[-1,0],S:[0,-1],N:[0,1]};
-  for(const c of cars){
-    if(c.kind==='pushcart') continue;
-    const r=rect(c), [dx,dy]=face[c.a];
-    const fx=r.x+r.w/2+dx*c.len/2, fy=r.y+r.h/2+dy*c.len/2;
-    glow(fx+dx*16,fy+dy*16,c.kind==='rickshaw'?18:30,'255,240,190',(c.kind==='rickshaw'?.22:.4)*n);
-    if(c.v<4) glow(fx-dx*c.len,fy-dy*c.len,12,'255,40,40',.65*n);
-  }
-  g.restore();
-}
 function exhaust(){
   const face={W:[1,0],E:[-1,0],S:[0,-1],N:[0,1]};
   for(const c of cars){

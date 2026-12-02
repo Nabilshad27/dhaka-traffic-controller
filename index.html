@@ -77,6 +77,47 @@ button small{display:block;font:500 13px "Baloo Da 2",sans-serif;opacity:.8;marg
 @media (prefers-reduced-motion:reduce){.intro .row button{transition:none}.intro .row button:hover{transform:none}}
 #rank{font-size:22px;font-weight:700;color:var(--go)}
 #msg{min-height:42px;font-size:14px;line-height:1.5;margin-top:6px;color:var(--sun)}
+
+/* Loud, readable side panel */
+.app{max-width:1180px;grid-template-columns:minmax(0,1fr) 380px}
+h1{font-size:clamp(24px,3.8vw,40px);color:#fff;text-shadow:3px 3px 0 #4c1d95}
+h1 em{color:#c6ff4d;text-shadow:3px 3px 0 #ff3d8b}
+.tag{font-size:17px;font-weight:700;color:#99f6e4}
+.card{border-width:2px;border-radius:18px;padding:16px;background:linear-gradient(165deg,#18222b,#11161c)}
+.label{display:inline-block;font:800 15px "Baloo Da 2",sans-serif;letter-spacing:.08em;color:#99f6e4}
+#take{font-size:27px;line-height:1.15;padding:16px 12px;border-radius:16px;border:3px solid #0b0e11;background:#ff3d8b;color:#fff;box-shadow:0 6px 0 #8f1850;margin-bottom:6px}
+#take small{font-size:17px;font-weight:700;opacity:.95}
+.duty{gap:14px;margin-top:14px}
+#face{width:96px;height:96px;border-radius:18px;border:3px solid #5eead4}
+.duty .label{color:#f9a8d4;font-size:13px}
+#mood{font-weight:800;font-size:23px;line-height:1.2}
+#msg{font-weight:700;font-size:18px;line-height:1.35;min-height:50px}
+.stats{gap:8px;padding:12px}
+.stats>div{background:#0d1217;border-radius:14px;padding:6px 2px 10px;border-bottom:4px solid currentColor;color:#5eead4}
+.stats>div:nth-child(2){color:#fde047}
+.stats>div:nth-child(3){color:#ff7ab0}
+.stats b{font:400 33px/1.4 Bungee,"Baloo Da 2",cursive;color:inherit}
+.stats .label{font-size:13px;color:#e9fffb;letter-spacing:.04em}
+.bar{height:26px;border-radius:13px;border:2px solid #34464e;margin-top:10px}
+.bar i{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.28) 0 8px,transparent 8px 16px)}
+aside button{font-weight:800;font-size:19px;border-width:2px;border-radius:13px;padding:12px 8px}
+aside #take{font-size:27px}
+.pad{gap:8px}
+.pad button{min-height:62px;font-size:21px}
+.pad button.st{background:#6d1f2c;color:#fff}
+.pad button.go{box-shadow:0 0 18px rgba(74,222,128,.6)}
+#stopall{background:#fde047;color:#2a2000;border-color:#fde047}
+.row{gap:8px;margin-top:8px}
+#ns,#ew{background:#1d4f91;border-color:#5aa9ff}
+#whistle{margin-top:8px;background:#fde047;border-color:#fde047;color:#2a2000;font-size:20px}
+#whistle:disabled{background:#2c2a18;color:#d8cf94;border-color:#6b6330;opacity:1}
+.volume{margin-top:12px}
+.volume output{font-size:17px;font-weight:800;color:#fff;width:50px}
+.levels{gap:8px}
+.levels button.sel{background:#c6ff4d;border-color:#c6ff4d;color:#17240a}
+#help{background:#4c1d95;border-color:#a78bfa}
+#pause{background:#25333b}
+@media (max-width:1000px){.app{grid-template-columns:minmax(0,1fr) 330px}.stats b{font-size:27px}.pad button{font-size:18px}}
 @media (max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.stage{max-width:720px}}
 </style>
 </head>
@@ -145,6 +186,8 @@ button small{display:block;font:500 13px "Baloo Da 2",sans-serif;opacity:.8;marg
 </div>
 <script src="lines.js"></script>
 <script src="audio.js"></script>
+<script src="scene.js"></script>
+<script src="vehicles.js"></script>
 <script src="art.js"></script>
 <script>
 'use strict';
@@ -152,6 +195,8 @@ const $=id=>document.getElementById(id);
 const cv=$('c');
 let g=cv.getContext('2d');
 const SIZE=720, MID=360, HALF=92, BOX_IN=MID-HALF, BOX_OUT=MID+HALF, LINE=BOX_IN-34;
+/* Draw at a higher resolution than the 720-unit game grid so the art stays sharp. */
+cv.width=cv.height=SIZE*RES; g.setTransform(RES,0,0,RES,0,0);
 const APPS=['N','E','S','W'];
 const NAMES={N:'North',E:'East',S:'South',W:'West'};
 const KINDS={
@@ -165,7 +210,7 @@ const KINDS={
 };
 const label=(main,hint)=>main+'<small>'+hint+'</small>';
 let cartTalk=0, panicked=false;
-let cars, signal, score, time, tension, backlog, ai, aiAxis, aiTimer, over=false, paused=false, nextAmb, bubbles, trees, nid=0;
+let cars, signal, score, time, tension, backlog, ai, aiAxis, aiTimer, over=false, paused=false, nextAmb, bubbles, nid=0;
 let best=0, honkWait=0, sirenWait=0, msgTimer=0;
 const LEVELS={easy:{base:.45,ramp:.0065,stress:.65},normal:{base:.6,ramp:.0105,stress:.9},hard:{base:.85,ramp:.016,stress:1.15}};
 let level='normal', vip, nextVip, rain, nextRain, whistleCd, whistleFx;
@@ -386,52 +431,22 @@ function dot(x,y,r,fill){ g.fillStyle=fill; g.beginPath(); g.arc(x,y,r,0,7); g.f
 function signals(){
   const bars={N:[MID+4,BOX_IN-32,HALF-4,6],S:[BOX_IN,BOX_OUT+26,HALF-4,6],W:[BOX_IN-32,BOX_IN,6,HALF-4],E:[BOX_OUT+26,MID+4,6,HALF-4]};
   const lamps={N:[BOX_OUT+32,BOX_IN-32],S:[BOX_IN-32,BOX_OUT+32],W:[BOX_IN-32,BOX_IN-32],E:[BOX_OUT+32,BOX_OUT+32]};
-  g.font='700 13px "Baloo Da 2",monospace'; g.textAlign='center'; g.textBaseline='middle';
+  g.font='800 15px "Baloo Da 2",monospace'; g.textAlign='center'; g.textBaseline='middle';
   for(const a of APPS){
-    const col=signal[a]?'#4ade80':'#ff6b6b';
-    g.fillStyle=col; g.fillRect(...bars[a]);
+    const col=signal[a]?'#4ade80':'#ff6b6b', rgb=signal[a]?'74,222,128':'255,107,107';
+    const [bx,by,bw,bh]=bars[a];
+    box(bx-3,by-3,bw+6,bh+6,6,'rgba('+rgb+',.25)'); box(bx,by,bw,bh,3,col);
     const [x,y]=lamps[a];
-    dot(x,y,19,'#0b0e11'); dot(x,y,15,col);
+    glow(x,y,36+Math.sin(time*4)*2,rgb,.55);
+    dot(x+3,y+4,19,'rgba(0,0,0,.35)'); dot(x,y,19,'#0b0e11');
+    g.strokeStyle='#d6dde2'; g.lineWidth=1.5; g.beginPath(); g.arc(x,y,17.5,0,7); g.stroke();
+    dot(x,y,14,col); dot(x-5,y-6,3.5,'rgba(255,255,255,.65)');
     g.fillStyle='#0b0e11'; g.fillText(a,x,y+1);
     if(backlog[a]>0){
       const p={N:[MID+53,16],S:[MID-53,SIZE-16],W:[22,MID-53],E:[SIZE-22,MID+53]}[a];
       box(p[0]-20,p[1]-11,40,22,11,'#ff6b6b'); g.fillStyle='#fff'; g.fillText('+'+backlog[a],p[0],p[1]+1);
     }
   }
-}
-function vehicle(c){
-  const r=rect(c);
-  g.save();
-  g.translate(r.x+r.w/2,r.y+r.h/2);
-  g.rotate({W:0,E:Math.PI,S:-Math.PI/2,N:Math.PI/2}[c.a]);
-  const L=c.len, W=c.w, x=-L/2, y=-W/2;
-  box(x+2,y+3,L,W,5,'rgba(0,0,0,.3)');
-  if(c.kind==='rickshaw'){
-    g.fillStyle='#111'; g.fillRect(x+3,y-1,13,3); g.fillRect(x+3,y+W-2,13,3); g.fillRect(L/2-9,-2,9,3);
-    box(x,y+1,20,W-2,8,['#e63973','#1fa37a','#f08a24'][c.id%3]); box(x+5,y+5,9,W-10,3,'#fde68a');
-    g.strokeStyle='#c9d3d6'; g.lineWidth=2; g.beginPath(); g.moveTo(x+20,0); g.lineTo(L/2-5,0); g.stroke();
-    dot(L/2-13,0,6,'#8d5a3b'); dot(L/2-13,0,3.5,'#2b1d14');
-  } else if(c.kind==='cng'){
-    box(x,y,L,W,9,'#1f8a4c'); box(x+6,y+4,17,W-8,4,'#0f5a30'); box(L/2-9,y+5,5,W-10,2,'#bfe3ff');
-  } else if(c.kind==='pushcart'){
-    g.fillStyle='#111'; g.fillRect(L/2-26,y-2,18,4); g.fillRect(L/2-26,y+W-2,18,4);
-    box(x+16,y+1,L-16,W-2,2,'#9a6b3f'); box(x+20,y+4,15,W-8,5,'#d9c39a'); box(x+37,y+4,13,W-8,5,'#c2a878');
-    g.strokeStyle='#6b4a2b'; g.lineWidth=2; g.beginPath(); g.moveTo(x+6,y+5); g.lineTo(x+16,y+5); g.moveTo(x+6,y+W-5); g.lineTo(x+16,y+W-5); g.stroke();
-    dot(x+6,0,7,'#e8893c'); dot(x+7,0,4,'#2b1d14');
-  } else if(c.kind==='bike'){
-    g.fillStyle='#111'; g.fillRect(x,-2,L,4); box(x+7,y+1,10,W-2,4,c.tint); dot(2,0,5,'#e8e8ec');
-  } else if(c.kind==='bus'){
-    box(x,y,L,W,6,c.id%2?'#c0392b':'#2e6da4'); box(x+6,y+5,L-18,W-10,3,'rgba(255,255,255,.22)');
-    g.fillStyle='rgba(0,0,0,.35)'; for(let i=0;i<5;i++) g.fillRect(x+10+i*13,y+5,2,W-10);
-    box(L/2-8,y+3,5,W-6,2,'#bfe3ff');
-  } else if(c.kind==='ambulance'){
-    box(x,y,L,W,6,'#f7f9fb'); g.fillStyle='#e11d48'; g.fillRect(-9,-3,16,6); g.fillRect(-4,-8,6,16);
-    dot(L/2-9,y+5,4,Math.floor(time*6)%2?'#ff3030':'#3b82f6'); dot(L/2-9,y+W-5,4,Math.floor(time*6)%2?'#3b82f6':'#ff3030');
-  } else {
-    box(x,y,L,W,8,c.tint); box(x+11,y+4,19,W-8,4,'rgba(10,20,30,.55)');
-  }
-  g.restore();
-  if(c.wait>13&&c.argue<=0){ g.fillStyle='#ff6b6b'; g.font='700 18px "Baloo Da 2",sans-serif'; g.textAlign='center'; g.fillText('!',r.x+r.w/2,r.y-5); }
 }
 function barricade(){
   if(!vip) return;
@@ -450,6 +465,14 @@ function weather(){
   g.fillStyle='rgba(30,60,100,.22)'; g.fillRect(0,0,SIZE,SIZE);
   g.fillStyle='rgba(150,200,255,.16)';
   for(const [x,y,w,h] of [[310,150,34,13],[420,560,40,15],[130,402,30,11],[590,318,44,14],[382,398,26,10]]){ g.beginPath(); g.ellipse(x,y,w,h,0,0,7); g.fill(); }
+  /* ripples where the drops land */
+  g.lineWidth=1;
+  for(let i=0;i<44;i++){
+    const k=(time*1.7+i*.137)%1, round=Math.floor(time*1.7+i*.137);
+    const across=BOX_IN+((i*41+round*67)%(HALF*2)), along=(i*131+round*97)%SIZE;
+    g.strokeStyle='rgba(200,228,255,'+(.55*(1-k))+')';
+    g.beginPath(); g.ellipse(i%2?across:along,i%2?along:across,1+k*7,(1+k*7)*.6,0,0,7); g.stroke();
+  }
   g.strokeStyle='rgba(190,220,255,.5)'; g.lineWidth=1.5; g.beginPath();
   for(let i=0;i<150;i++){
     const x=(i*97.3+time*120)%SIZE, y=(i*53.9+time*(620+i%5*60))%SIZE;
@@ -472,7 +495,7 @@ function draw(){
   if(shake>0) g.translate((Math.random()-.5)*shake*16,(Math.random()-.5)*shake*16);
   scenery();
   exhaust(); cars.forEach(vehicle);
-  barricade(); nightLight(); signals(); officer(); birds(); weather();
+  barricade(); wires(); nightLight(); signals(); officer(); birds(); weather();
   g.restore();
   notices();
   g.font='700 14px "Baloo Da 2",sans-serif'; g.textAlign='center'; g.textBaseline='middle';

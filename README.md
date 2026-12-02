@@ -31,7 +31,9 @@ No build step and no dependencies. Open `index.html` in a browser, or serve the 
 
 - `index.html`: layout, game rules and the AI officer
 - `lines.js`: commentary, officer moods and ranks
-- `art.js`: scenery, officer, lighting and effects
+- `scene.js`: buildings, road, pedestrians, trees, overhead wires and lighting
+- `vehicles.js`: vehicle art
+- `art.js`: officer, birds, exhaust and effects
 - `audio.js`: sound effects and music
 
 The game idea was inspired by self-playing browser games such as [Cinderwatch](https://github.com/kevintngo/cinderwatch). The code here was written from scratch.
