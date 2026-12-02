@@ -43,7 +43,22 @@ button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 #face{width:76px;height:76px;flex:none;border-radius:13px}
 .duty #msg{margin:4px 0 0}
 #mood{font-weight:700;font-size:14px}
-p.help{font-size:14px;color:var(--muted);line-height:1.5;margin-top:6px}
+.volume{display:flex;align-items:center;gap:10px;margin-top:10px}
+.volume input{flex:1;min-width:0;height:28px;accent-color:var(--blue);cursor:pointer}
+.volume output{font:12px "Space Mono",monospace;color:var(--muted);width:38px;text-align:right}
+#help{width:100%}
+.intro{position:fixed;inset:0;z-index:10;display:none;overflow:auto;padding:16px;background:rgba(5,8,10,.84)}
+.intro.show{display:flex}
+.intro .sheet{margin:auto;width:100%;max-width:560px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+.intro h2{font-size:26px;margin-top:4px}
+.intro p{color:var(--muted);font-size:15px;line-height:1.5;margin-top:6px}
+.intro ol{list-style:none;margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.intro li{display:grid;grid-template-columns:34px 1fr;gap:10px;font-size:14px;line-height:1.45}
+.intro li i{font-style:normal;font-size:20px;text-align:center}
+.intro li b{display:block;color:var(--sun)}
+.intro .row{margin-top:16px}
+.intro .primary{width:auto}
+@media (max-width:420px){.intro .row{grid-template-columns:1fr}}
 #msg{min-height:42px;font-size:14px;line-height:1.5;margin-top:6px;color:var(--sun)}
 @media (max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.stage{max-width:720px}}
 </style>
@@ -78,15 +93,32 @@ p.help{font-size:14px;color:var(--muted);line-height:1.5;margin-top:6px}
       <div class="row"><button id="ns">North + South</button><button id="ew">East + West</button></div>
       <button id="whistle">Police whistle (W)</button>
       <div class="row"><button id="sfx">Effects: on</button><button id="music">Music: on</button></div>
+      <label class="volume"><span class="label">Volume</span><input type="range" id="vol" min="0" max="100" step="5"><output id="volnum" for="vol"></output></label>
       <div class="row" style="grid-template-columns:1fr"><button id="pause">Pause</button></div>
     </div>
     <div class="card"><span class="label">Difficulty (starts a new shift)</span>
       <div class="levels"><button data-l="easy">Easy</button><button data-l="normal">Normal</button><button data-l="hard">Hard</button></div>
     </div>
-    <div class="card"><span class="label">How to play</span>
-      <p class="help">Let one direction pair flow at a time. Before switching, wait for the middle to clear: buses and bikes push in, and crossing vehicles end up arguing. Blow the police whistle to break up arguments. Get ambulances through fast. Watch for slow pushcarts, VIP road closures and monsoon rain. If tension fills up, the city jams. Sound starts after your first tap or key press.</p>
-    </div>
+    <button id="help">How to play</button>
   </aside>
+</div>
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+  <div class="sheet">
+    <span class="label">How to play</span>
+    <h2 id="introTitle">Keep the junction moving</h2>
+    <p>You are the traffic police. Move as many vehicles as you can before the city jams.</p>
+    <ol>
+      <li><i aria-hidden="true">🚦</i><span><b>Control the signals</b>Tap a road, use the arrow keys or the signal buttons. Space stops everyone.</span></li>
+      <li><i aria-hidden="true">✋</i><span><b>Clear the middle first</b>Stop all, wait, then switch. Buses and bikes push in, and crossing vehicles end up arguing.</span></li>
+      <li><i aria-hidden="true">📣</i><span><b>Blow the whistle</b>Press W or the whistle button to break up arguments. It needs time to recharge.</span></li>
+      <li><i aria-hidden="true">🚑</i><span><b>Watch for trouble</b>Get ambulances through fast. Expect pushcarts, VIP road closures and monsoon rain.</span></li>
+      <li><i aria-hidden="true">😤</i><span><b>Mind the tension bar</b>Long waits fill it up. When it is full, you get a total jam.</span></li>
+    </ol>
+    <div class="row">
+      <button class="primary" id="start">Start playing</button>
+      <button id="watch">Watch the AI first</button>
+    </div>
+  </div>
 </div>
 <script src="audio.js"></script>
 <script src="art.js"></script>
@@ -163,7 +195,7 @@ const inBox=c=>c.s>BOX_IN&&c.s-c.len<BOX_OUT;
 const crossInBox=ax=>cars.some(c=>axis(c.a)!==ax&&inBox(c));
 
 function step(dt){
-  if(over||paused) return;
+  if(over||paused||introOpen) return;
   time+=dt;
   const L=LEVELS[level], rate=Math.min(4,L.base+time*L.ramp);
   runEvents(dt);
@@ -449,7 +481,30 @@ cv.addEventListener('pointerdown',e=>{
   if(Math.max(Math.abs(x),Math.abs(y))<HALF) return;
   flip(Math.abs(x)>Math.abs(y)?(x>0?'E':'W'):(y>0?'S':'N'));
 });
+const showVolume=()=>{ $('vol').value=Sound.volume; $('volnum').textContent=Sound.volume+'%'; };
+$('vol').oninput=e=>{ Sound.unlock(); Sound.setVolume(e.target.value); showVolume(); };
+$('vol').onchange=()=>Sound.play('bell');
+showVolume();
+
+/* Opening screen: the game waits until the player chooses. */
+let introOpen=false, resumePaused=false;
+const setPaused=p=>{ paused=p; $('pause').textContent=p?'Resume':'Pause'; };
+function showIntro(on){
+  introOpen=on; $('intro').classList.toggle('show',on); document.querySelector('.app').inert=on;
+}
+function openIntro(firstVisit){
+  resumePaused=!firstVisit&&paused; setPaused(true);
+  $('start').textContent=firstVisit?'Start playing':'Start a new shift';
+  $('watch').textContent=firstVisit?'Watch the AI first':'Back to the game';
+  showIntro(true); $('start').focus();
+}
+function dismissIntro(){ showIntro(false); setPaused(resumePaused); }
+$('start').onclick=()=>{ showIntro(false); ai=false; reset(true); };
+$('watch').onclick=dismissIntro;
+$('help').onclick=()=>openIntro(false);
 addEventListener('keydown',e=>{
+  if(introOpen){ if(e.key==='Escape') dismissIntro(); return; }
+  if(e.target.tagName==='INPUT') return;
   const k={ArrowUp:'N',ArrowRight:'E',ArrowDown:'S',ArrowLeft:'W'}[e.key];
   if(k){ e.preventDefault(); flip(k); }
   else if(e.code==='KeyW'&&!ai){ useWhistle(); }
@@ -464,6 +519,7 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 reset();
+openIntro(true);
 requestAnimationFrame(loop);
 </script>
 </body>

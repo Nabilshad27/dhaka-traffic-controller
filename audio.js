@@ -5,6 +5,9 @@ const Sound=(()=>{
   const pref=k=>{try{return localStorage.getItem(k)!=='off'}catch(e){return true}};
   const keep=(k,v)=>{try{localStorage.setItem(k,v?'on':'off')}catch(e){}};
   let sfxOn=pref('dtc-sfx'), musicOn=pref('dtc-music');
+  let volume=70;
+  try{ const v=localStorage.getItem('dtc-vol'); if(v!==null) volume=Math.max(0,Math.min(100,+v||0)); }catch(e){}
+  const level=()=>volume/100*1.3;
 
   function gain(v,to){ const n=ctx.createGain(); n.gain.value=v; n.connect(to); return n; }
   function loopNoise(type,freq,to){
@@ -16,7 +19,7 @@ const Sound=(()=>{
     if(ctx){ if(ctx.state==='suspended'&&!document.hidden) ctx.resume(); return; }
     const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
     ctx=new AC();
-    master=gain(.9,ctx.destination); fx=gain(sfxOn?1:0,master); music=gain(musicOn?1:0,master);
+    master=gain(level(),ctx.destination); fx=gain(sfxOn?1:0,master); music=gain(musicOn?1:0,master);
     noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);
     const d=noise.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
     hum=loopNoise('lowpass',220,fx); rainGain=loopNoise('highpass',1800,fx);
@@ -94,6 +97,9 @@ const Sound=(()=>{
     play, ambience, unlock,
     get sfxOn(){return sfxOn}, get musicOn(){return musicOn},
     get state(){return ctx?ctx.state:'locked'},
+    get volume(){return volume},
+    get masterGain(){return master?master.gain.value:null},
+    setVolume(v){ volume=Math.max(0,Math.min(100,+v||0)); try{localStorage.setItem('dtc-vol',volume)}catch(e){} if(master) master.gain.value=level(); },
     toggleSfx(){ unlock(); sfxOn=!sfxOn; keep('dtc-sfx',sfxOn); if(ctx) fx.gain.value=sfxOn?1:0; },
     toggleMusic(){ unlock(); musicOn=!musicOn; keep('dtc-music',musicOn); if(ctx) music.gain.value=musicOn?1:0; }
   };

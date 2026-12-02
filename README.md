@@ -8,7 +8,8 @@ A browser game about running one very busy Dhaka junction. An AI officer plays w
 - A traffic police officer with a whistle that breaks up arguments
 - VIP road closures and monsoon rain
 - Easy, Normal and Hard levels, each with its own best score
-- Sound effects and background music generated in the browser
+- A how-to-play opening screen
+- Sound effects and background music generated in the browser, with a volume slider
 - Evening lighting, shopfronts with Bangla signs and pedestrians
 
 ## How to play
