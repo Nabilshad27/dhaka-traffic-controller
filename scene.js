@@ -243,8 +243,8 @@ function glow(x,y,r,rgb,a){
   g.fillStyle=gr; g.fillRect(x-r,y-r,r*2,r*2);
 }
 function beam(c,n){
-  const r=rect(c), rick=c.kind==='rickshaw', reach=rick?34:76;
-  g.save(); g.translate(r.x+r.w/2,r.y+r.h/2); g.rotate(HEADING[c.a]);
+  const at=pose(c), rick=c.kind==='rickshaw', reach=rick?34:76;
+  g.save(); g.translate(at.x,at.y); g.rotate(at.angle);
   const x=c.len/2-2, s=g.createLinearGradient(x,0,x+reach,0);
   s.addColorStop(0,'rgba(255,240,190,'+((rick?.22:.42)*n)+')'); s.addColorStop(1,'rgba(255,240,190,0)');
   g.fillStyle=s; g.beginPath(); g.moveTo(x,-c.w/2+3); g.lineTo(x+reach,-c.w*.95); g.quadraticCurveTo(x+reach+10,0,x+reach,c.w*.95); g.lineTo(x,c.w/2-3); g.fill();

@@ -159,10 +159,11 @@ function sprite(c){
 }
 
 function vehicle(c){
-  const r=rect(c), cx=r.x+r.w/2, cy=r.y+r.h/2, L=c.len, W=c.w, x=-L/2;
-  box(r.x+3,r.y+5,r.w,r.h,c.kind==='bike'?6:9,'rgba(0,0,0,.18)');
-  box(r.x+2,r.y+3,r.w,r.h,c.kind==='bike'?5:8,'rgba(0,0,0,.2)');
-  g.save(); g.translate(cx,cy); g.rotate(HEADING[c.a]);
+  const at=pose(c), cx=at.x, cy=at.y, L=c.len, W=c.w, x=-L/2;
+  for(const [dx,dy,round] of [[3,5,9],[2,3,7]]){
+    g.save(); g.translate(cx+dx,cy+dy); g.rotate(at.angle); box(x,-W/2,L,W,c.kind==='bike'?5:round,'rgba(0,0,0,.19)'); g.restore();
+  }
+  g.save(); g.translate(cx,cy); g.rotate(at.angle);
   const rolling=c.v>4&&c.argue<=0;
   const bob=rolling&&!paused?Math.sin(time*19+c.id)*.35:0;
   if(c.kind==='rickshaw'){
@@ -194,12 +195,14 @@ function vehicle(c){
       dot(L/2-16,s*5,12,red?'rgba(255,48,48,.3)':'rgba(59,130,246,.3)'); dot(L/2-16,s*5,3.2,red?'#ff3030':'#3b82f6');
     }
   }
+  blinker(c);
   g.restore();
   if(c.argue>0){
     for(let i=0;i<3;i++){ const k=(time*1.8+i/3)%1; dot(cx-10+i*10+Math.sin(time*7+i)*3,cy-12-k*16,2+k*3,'rgba(248,113,113,'+(.8*(1-k))+')'); }
   }
   if(c.wait>13&&c.argue<=0){
     const hop=Math.abs(Math.sin(time*5+c.id))*4;
-    dot(cx,r.y-9-hop,9,'#ff6b6b'); g.fillStyle='#fff'; g.font='800 14px "Baloo Da 2",sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('!',cx,r.y-8-hop);
+    const top=rect(c).y;
+    dot(cx,top-9-hop,9,'#ff6b6b'); g.fillStyle='#fff'; g.font='800 14px "Baloo Da 2",sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('!',cx,top-8-hop);
   }
 }

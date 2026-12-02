@@ -54,6 +54,8 @@ const Sound=(()=>{
     argue(t){ burst(t,.18,.16,'lowpass',900,fx); for(let i=0;i<5;i++) tone(150+Math.random()*190,t+.15+i*.11,.1,.035,'sawtooth',fx,120+Math.random()*120); },
     bonus(t){ [659,784,988,1319].forEach((f,i)=>tone(f,t+i*.08,.2,.05,'triangle',fx)); },
     click(t){ tone(900,t,.05,.035,'square',fx,500); },
+    moo(t){ tone(130,t,.25,.07,'sawtooth',fx,200); tone(200,t+.24,.7,.08,'sawtooth',fx,105); tone(400,t+.24,.6,.018,'square',fx,210); },
+    ping(t){ tone(1175,t,.16,.06,'sine',fx); tone(1568,t+.13,.3,.06,'sine',fx); },
     thunder(t){ burst(t,1.6,.22,'lowpass',160,fx); burst(t+.25,1.1,.14,'lowpass',90,fx); },
     jam(t){ [392,370,349,262].forEach((f,i)=>tone(f,t+i*.28,i===3?.8:.26,.07,'sawtooth',fx)); }
   };

@@ -12,6 +12,11 @@ A browser game about running one very busy Dhaka junction. An AI officer plays w
 - Sergeant Moti bhai, witty Banglish commentary and end-of-shift ranks
 - Sound effects and background music generated in the browser, with a volume slider
 - Evening lighting, shopfronts with Bangla signs and pedestrians
+- Turning traffic with indicators, and a combo multiplier for keeping things calm
+- Cows on the road, waterlogging, street hawkers and rickshaw union protests
+- Quick choices: Moti bhai's tea break, a VIP phone call, settling a protest (press 1 or 2)
+- Special days (Friday, school closing, Eid eve) and a daily challenge with the same traffic for everyone
+- Ten badges and a downloadable score card
 
 ## How to play
 
@@ -34,6 +39,9 @@ No build step and no dependencies. Open `index.html` in a browser, or serve the 
 - `scene.js`: buildings, road, pedestrians, trees, overhead wires and lighting
 - `vehicles.js`: vehicle art
 - `art.js`: officer, birds, exhaust and effects
+- `turns.js`: turning vehicles and the combo streak
+- `chaos.js`: cows, floods, hawkers, protests and choices
+- `modes.js`: special days, daily challenge, badges and score card
 - `audio.js`: sound effects and music
 
 The game idea was inspired by self-playing browser games such as [Cinderwatch](https://github.com/kevintngo/cinderwatch). The code here was written from scratch.

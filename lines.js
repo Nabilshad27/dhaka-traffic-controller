@@ -20,7 +20,27 @@ const LINES={
   panic:['Horn e kaan gelo, kichu koren!','Boss, jam ta bishal hoye jacche!','Pichone gari, shamne gari, mathay horn!'],
   youStart:['Duty apnar. Ke jabe, bolen.','Whistle dhoren, junction apnar.'],
   aiStart:['AI Moti bhai duty te. Dekhen ar shikhen.','Cha khan, AI Moti bhai samlacche.'],
-  jam:['Ajke ar basay jawa hobe na.','Jam ekhon national heritage.','Shobai engine off, golpo shuru.']
+  jam:['Ajke ar basay jawa hobe na.','Jam ekhon national heritage.','Shobai engine off, golpo shuru.'],
+  combo:['Ki control, mama!','Ekdom smooth, boss!','Eto shundor jam-chara Dhaka? Shopno!'],
+  cow:['Goru rastay! Bashi bajan!','Qurbanir goru ber hoye gese!','Hambaa... rasta ekhon tar.'],
+  cowGone:['Goru gese. Salam janalo.','Hambaa bole bidaay.'],
+  flood:['Rasta duba gese!','Hatu pani, CNG kandtese.','Nouka lagbe naki?'],
+  stall:['CNG bondho! Plug e pani.','Mama, thela den!'],
+  hawk:['Balloon, chocolate, mask... signal e bazaar!','Hawker mama dokan khullo.'],
+  hawkGone:['Hawker mama footpath e.','Bazaar bondho, gari choluk.'],
+  teaYes:['Moti bhai cha-e. Signal er obostha kharap.','Duita biskut o khabo, boss.'],
+  teaNo:['Cha chara whistle e jor nai.','Moti bhai mon kharap korse.'],
+  teaBack:['Cha shesh. Ami fire eshechi!','Ahh, ki cha! Ekhon duty.'],
+  callObey:['Ji sir, ji sir. Shobai dariye thako.','Boro sir age, desh pore.'],
+  callBrave:['Shahosh dekhlen? Public taali dilo!','Boro sir chup. Moti bhai hero.'],
+  callFined:['Show-cause notice ashlo.','Boro sir raag korse. Penalty.'],
+  protest:['Rickshaw union er michil!','Dabi manen, rasta paben!'],
+  protestPay:['Cha-singara dilam, michil shesh.'],
+  protestTalk:['Kotha shune shobai bari gelo.','Moti bhai neta hoye gelo.'],
+  protestFail:['Bujhlo na! Michil aro boro.'],
+  protestOver:['Michil shesh. Rasta khola.'],
+  jumma:['Jumma shesh! Shobai ek shathe rastay.'],
+  school:['School chhuti! Rickshaw er bonna.','Abbu-ammu shobai ashche nite.']
 };
 const MOODS=[
   [25,['Shob fit, boss.','Aj junction bhodro.','Cha ta ektu enjoy kori.']],
@@ -30,9 +50,9 @@ const MOODS=[
 ];
 const RANKS=[
   [0,'Notun Constable','Whistle ta abar practice koren.'],
-  [80,'Signal Mama','Para-r lok apnake chine.'],
-  [180,'Jam er Jom','Jam apnake dekhe bhoy pay.'],
-  [320,'Dhaka Legend','Rickshaw-r pichone apnar chobi thakbe.']
+  [150,'Signal Mama','Para-r lok apnake chine.'],
+  [350,'Jam er Jom','Jam apnake dekhe bhoy pay.'],
+  [600,'Dhaka Legend','Rickshaw-r pichone apnar chobi thakbe.']
 ];
 const bags={};
 function line(key){
@@ -44,7 +64,7 @@ function line(key){
 }
 /* Harder levels earn a rank with fewer vehicles. */
 function rankFor(score,level){
-  const worth=score*({easy:.8,normal:1,hard:1.45}[level]||1);
+  const worth=score*({easy:.8,normal:1,hard:1.45}[level]||1)*DAYS[day].worth;
   return RANKS.filter(r=>worth>=r[0]).pop();
 }
 function moodLine(tension,time){

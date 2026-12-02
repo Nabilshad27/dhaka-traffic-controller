@@ -154,8 +154,33 @@ aside #take{font-size:23px}
   .stage{width:100%;max-width:720px;align-self:center}
   aside{display:contents}
   .levelcard{order:2}
-  #help{order:3}
+  .extras,#help{order:3}
+  /* On phones the choice sits under the road instead of covering it. */
+  .stage .choice{position:static;margin-top:8px}
 }
+/* Days, choices and badges */
+#day{width:100%;margin-top:7px;padding:7px 8px;border-radius:10px;border:2px solid #34464e;background:#1a2328;color:#fff;font:800 15px "Baloo Da 2",sans-serif;cursor:pointer}
+.extras{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#daily{background:#0f766e;border-color:#5eead4}
+#daily.sel{background:#fde047;border-color:#fde047;color:#2a2000}
+#badges{background:#9d174d;border-color:#f9a8d4}
+.choice{position:absolute;left:3%;right:3%;bottom:3%;display:none;z-index:2;background:rgba(18,16,58,.96);border:3px solid #c6ff4d;border-radius:18px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.choice.show{display:block}
+.choice b{display:block;font:400 19px Bungee,"Baloo Da 2",cursive;color:#c6ff4d}
+.choice p{font-weight:700;font-size:15px;line-height:1.35;margin-top:2px}
+.choice button{font-weight:800;font-size:18px;border-radius:12px;border:2px solid #0b0e11;line-height:1.2}
+.choice #c1{background:#ff3d8b;color:#fff}
+.choice #c2{background:#c6ff4d;color:#17240a}
+.choice .timer{height:6px;background:#2c2a55;border-radius:3px;margin-top:9px;overflow:hidden}
+.choice .timer i{display:block;height:100%;width:100%;background:#5eead4}
+.toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-160%);z-index:20;background:#fde047;color:#2a2000;font-weight:800;font-size:18px;border-radius:30px;padding:10px 22px;box-shadow:0 8px 24px rgba(0,0,0,.5);transition:transform .3s;pointer-events:none;max-width:92vw;text-align:center;visibility:hidden}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+#badgelist li{opacity:.55}
+#badgelist li.won{opacity:1}
+#closebadges{width:100%;margin-top:16px;font-size:20px;padding:13px;background:#c6ff4d;color:#17240a;border-color:#c6ff4d}
+.over .row{width:100%;max-width:340px}
+#card{background:#fde047;color:#2a2000;border-color:#fde047}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
 </head>
 <body>
@@ -169,20 +194,27 @@ aside #take{font-size:23px}
       <p id="rank"></p>
       <p id="quip"></p>
       <button class="primary" id="again" style="max-width:240px">Arekbar, boss<small>Try again</small></button>
-      <button id="share">Copy my score</button>
+      <div class="row"><button id="card">Download score card</button><button id="share">Copy my score</button></div>
+    </div>
+    <div class="choice" id="choice" role="group" aria-labelledby="ctitle">
+      <b id="ctitle"></b><p id="ctext"></p>
+      <div class="row"><button id="c1"></button><button id="c2"></button></div>
+      <div class="timer"><i id="ctime"></i></div>
     </div>
   </div>
   <aside class="left">
     <div class="card"><button class="primary" id="take">Take over from the AI</button><div class="duty"><canvas id="face" width="152" height="152" aria-label="Sergeant Moti bhai, the traffic officer"></canvas><div><span class="label">Sergeant Moti bhai</span><div id="mood"></div><div id="msg" aria-live="polite"></div></div></div></div>
     <div class="card stats">
-      <div><b id="score">0</b><span class="label">Passed</span></div>
+      <div><b id="score">0</b><span class="label">Score</span></div>
       <div><b id="time">0:00</b><span class="label">Time</span></div>
       <div><b id="best">0</b><span class="label">Your best</span></div>
     </div>
     <div class="card"><span class="label">City tension</span><div class="bar"><i id="tension"></i></div></div>
     <div class="card levelcard"><span class="label">Difficulty (starts a new shift)</span>
       <div class="levels"><button data-l="easy">Easy</button><button data-l="normal">Normal</button><button data-l="hard">Hard</button></div>
+      <select id="day" aria-label="Kind of day (starts a new shift)"></select>
     </div>
+    <div class="extras"><button id="daily">Daily challenge</button><button id="badges">Badges</button></div>
     <button id="help">How to play</button>
   </aside>
   <aside class="right">
@@ -214,7 +246,9 @@ aside #take{font-size:23px}
       <li><i aria-hidden="true">🚦</i><span><b>Control the signals</b>Tap a road, use WASD or the arrow keys, or press the signal buttons. Space stops everyone.</span></li>
       <li><i aria-hidden="true">✋</i><span><b>Clear the middle first</b>Stop all, wait, then switch. Buses and bikes push in, and crossing vehicles end up arguing.</span></li>
       <li><i aria-hidden="true">📣</i><span><b>Blow the whistle</b>Press Q or the whistle button to break up arguments. It needs time to recharge.</span></li>
-      <li><i aria-hidden="true">🚑</i><span><b>Watch for trouble</b>Get ambulances through fast. Expect pushcarts, VIP road closures and monsoon rain.</span></li>
+      <li><i aria-hidden="true">🚑</i><span><b>Watch for trouble</b>Get ambulances through fast. Expect turning traffic, VIP closures, rain, floods and hawkers. Whistle cows off the road.</span></li>
+      <li><i aria-hidden="true">🔥</i><span><b>Build a combo</b>Keep vehicles moving without an argument to multiply your score.</span></li>
+      <li><i aria-hidden="true">☕</i><span><b>Make the call</b>Tea breaks, VIP phone calls and protests need a quick answer. Tap a choice or press 1 or 2.</span></li>
       <li><i aria-hidden="true">😤</i><span><b>Mind the tension bar</b>Long waits fill it up. When it is full, you get a total jam.</span></li>
     </ol>
     <div class="row">
@@ -223,11 +257,23 @@ aside #take{font-size:23px}
     </div>
   </div>
 </div>
+<div class="intro" id="badgebox" role="dialog" aria-modal="true" aria-labelledby="badgeTitle">
+  <div class="sheet">
+    <h3 id="badgeTitle">Badges</h3>
+    <p id="badgecount"></p>
+    <ol id="badgelist"></ol>
+    <button id="closebadges">Back to the road</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
 <script src="lines.js"></script>
 <script src="audio.js"></script>
 <script src="scene.js"></script>
 <script src="vehicles.js"></script>
 <script src="art.js"></script>
+<script src="turns.js"></script>
+<script src="chaos.js"></script>
+<script src="modes.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -251,50 +297,59 @@ const label=(main,hint)=>main+'<small>'+hint+'</small>';
 let cartTalk=0, panicked=false;
 let cars, signal, score, time, tension, backlog, ai, aiAxis, aiTimer, over=false, paused=false, nextAmb, bubbles, nid=0;
 let best=0, honkWait=0, sirenWait=0, msgTimer=0;
-const LEVELS={easy:{base:.45,ramp:.0065,stress:.65},normal:{base:.6,ramp:.0105,stress:.9},hard:{base:.85,ramp:.016,stress:1.15}};
+const LEVELS={easy:{base:.45,ramp:.0063,stress:.58},normal:{base:.58,ramp:.0098,stress:.82},hard:{base:.8,ramp:.0148,stress:1.05}};
 let level='normal', vip, nextVip, rain, nextRain, whistleCd, whistleFx;
-const bestKey=()=>level==='normal'?'dtc-best':'dtc-best-'+level;
+const bestKey=()=>daily?'dtc-daily-'+today():(level==='normal'?'dtc-best':'dtc-best-'+level)+(day==='normal'?'':'-'+day);
 function loadBest(){ best=0; try{best=+localStorage.getItem(bestKey())||0}catch(e){} }
 loadBest();
 const closed=a=>!!vip&&vip.a===a&&vip.warn<=0;
 
+let queue, ambulanceDue;
 function reset(keepMode){
+  seedRun();
   vip=null; nextVip=45; rain=0; nextRain=28; whistleCd=0; whistleFx=0; floaters=[]; shake=0;
   cars=[]; bubbles=[]; signal={N:false,E:false,S:false,W:false};
-  score=0; time=0; tension=0; backlog={N:0,E:0,S:0,W:0};
-  aiAxis=null; aiTimer=0; nextAmb=22; over=false; paused=false;
+  score=0; time=0; tension=0; backlog={N:0,E:0,S:0,W:0}; queue={N:[],E:[],S:[],W:[]};
+  aiAxis=null; aiTimer=0; nextAmb=22; ambulanceDue=null; over=false; paused=false; nid=0;
+  streak=0; bestStreak=0; quiet=0; ambulances=0; waving=false; resetChaos(); loadBest();
   if(!keepMode) ai=true;
   $('over').classList.remove('show'); $('pause').textContent='Pause';
-  for(const a of APPS){ spawn(a); cars[cars.length-1].s=60+Math.random()*160; }
+  for(const a of APPS){ spawn(a,design()); cars[cars.length-1].s=60+chance.arrive()*160; }
   cartTalk=8; panicked=false;
   say(line(ai?'aiStart':'youStart'));
   ui();
 }
 function say(t){ $('msg').textContent=t; msgTimer=6; }
 
-function pickKind(){
-  let r=Math.random();
-  for(const [k,v] of Object.entries(KINDS)){ if((r-=v.weight)<=0) return k; }
+function pickKind(roll){
+  const extra=DAYS[day].extra||{};
+  const weights=Object.entries(KINDS).map(([k,v])=>[k,v.weight+(extra[k]||0)]);
+  let r=roll*weights.reduce((sum,w)=>sum+w[1],0);
+  for(const [k,w] of weights){ if((r-=w)<=0) return k; }
   return 'car';
 }
-function laneFor(kind){
-  if(kind==='rickshaw'||kind==='pushcart') return 1;
-  if(kind==='bus'||kind==='ambulance') return 0;
-  return Math.random()<.5?0:1;
+/* Everything about a vehicle is decided when it arrives. */
+function design(kind,rnd=chance.arrive){
+  const roll=rnd(), side=rnd(), speed=.9+rnd()*.2, paint=rnd(), steer=rnd();
+  kind=kind||pickKind(roll);
+  const lane=kind==='rickshaw'||kind==='pushcart'?1:kind==='bus'||kind==='ambulance'?0:side<.5?0:1;
+  const nimble=kind==='car'||kind==='cng'||kind==='bike'||kind==='rickshaw';
+  const turn=nimble&&steer<(lane===1?.26:.15)?(lane===1?'L':'R'):null;
+  return {kind,lane,speed,turn,tint:['#e8e8ec','#c0392b','#2d6cdf','#8e8e99','#f1c40f','#16a085'][paint*6|0]};
 }
 function lastIn(a,lane){ let m=null; for(const c of cars) if(c.a===a&&c.lane===lane&&(!m||c.s<m.s)) m=c; return m; }
-function spawn(a,kind){
-  kind=kind||pickKind();
-  let lane=laneFor(kind);
+function spawn(a,plan){
+  const {kind}=plan;
+  let {lane,turn}=plan;
   const free=l=>{const m=lastIn(a,l);return !m||m.s-m.len>10};
-  if(!free(lane)){ if(kind!=='rickshaw'&&kind!=='pushcart'&&free(1-lane)) lane=1-lane; else return false; }
+  if(!free(lane)){ if(kind!=='rickshaw'&&kind!=='pushcart'&&free(1-lane)){ lane=1-lane; turn=null; } else return false; }
   const k=KINDS[kind];
-  cars.push({id:++nid,a,lane,kind,len:k.len,w:k.w,vmax:k.v*(.9+Math.random()*.2),acc:k.acc,push:k.push,s:0,v:k.v*.5,wait:0,argue:0,met:new Set(),age:0,
-    tint:['#e8e8ec','#c0392b','#2d6cdf','#8e8e99','#f1c40f','#16a085'][Math.random()*6|0]});
+  cars.push({id:++nid,a,lane,kind,len:k.len,w:k.w,vmax:k.v*plan.speed,acc:k.acc,push:k.push||!!plan.boss,boss:!!plan.boss,turn,yielded:0,stall:0,s:0,v:k.v*.5,wait:0,argue:0,met:new Set(),age:0,tint:plan.tint});
   if(kind==='pushcart'&&time>cartTalk){ say(line('cart')); cartTalk=time+25; }
   return true;
 }
 function rect(c){
+  if(c.turn) return turningRect(c);
   const off=c.lane===0?34:72, a=c.s-c.len, w=c.w;
   if(c.a==='W') return {x:a,y:MID-off-w/2,w:c.len,h:w};
   if(c.a==='E') return {x:SIZE-c.s,y:MID+off-w/2,w:c.len,h:w};
@@ -308,17 +363,19 @@ const crossInBox=ax=>cars.some(c=>axis(c.a)!==ax&&inBox(c));
 function step(dt){
   if(over||paused||introOpen) return;
   time+=dt;
-  const L=LEVELS[level], rate=Math.min(4,L.base+time*L.ramp);
-  runEvents(dt);
+  const L=LEVELS[level], rate=Math.min(4,(L.base+time*L.ramp)*dayTick());
+  runEvents(dt); chaosTick(dt); badgeTick(dt);
   const slow=rain>0?.72:1;
   for(const a of APPS){
-    if(Math.random()<rate/4*dt) backlog[a]++;
-    if(backlog[a]>0&&spawn(a)) backlog[a]--;
+    if(chance.arrive()<rate/4*dt) queue[a].push(design());
+    if(queue[a].length&&spawn(a,queue[a][0])) queue[a].shift();
+    backlog[a]=queue[a].length;
   }
   if(time>nextAmb){
-    const a=APPS[Math.random()*4|0];
-    if(spawn(a,'ambulance')){ sirenWait=0; say(line('ambulance')+' ('+NAMES[a]+')'); nextAmb=time+28+Math.random()*18; }
+    ambulanceDue={a:APPS[chance.ambulance()*4|0],plan:design('ambulance',chance.ambulance)};
+    nextAmb=time+28+chance.ambulance()*18;
   }
+  if(ambulanceDue&&spawn(ambulanceDue.a,ambulanceDue.plan)){ sirenWait=0; say(line('ambulance')+' ('+NAMES[ambulanceDue.a]+')'); ambulanceDue=null; }
   if(ai) runAI(dt);
 
   const lanes={};
@@ -332,35 +389,39 @@ function step(dt){
       let limit=Infinity;
       if(lead) limit=lead.s-lead.len-9;
       if(c.s<=LINE+.01){
-        const may=signal[c.a]&&(!closed(c.a)||c.kind==='ambulance')&&(c.push||!crossInBox(axis(c.a)));
+        const may=signal[c.a]&&(!blocked(c.a)||c.kind==='ambulance')&&(c.push||!crossInBox(axis(c.a)));
         if(!may) limit=Math.min(limit,LINE);
       }
-      c.v=Math.min(c.vmax*slow,c.v+c.acc*slow*dt);
+      const held=drag(c)*slow;
+      c.v=Math.min(c.vmax*held*(c.turn&&c.s>LINE?.72:1),c.v+c.acc*held*dt);
+      if(stalled(c,dt)||oncoming(c,dt)) c.v=0;
       let ns=c.s+c.v*dt;
       if(ns>=limit){ ns=Math.max(c.s,limit); c.v=lead&&limit<LINE?lead.v:0; }
-      if(ns-c.s<4*dt){ if(!closed(c.a)) c.wait+=dt; } else c.wait=Math.max(0,c.wait-dt*2);
+      if(ns-c.s<4*dt){ if(!blocked(c.a)) c.wait+=dt; } else c.wait=Math.max(0,c.wait-dt*2);
       c.s=ns; lead=c;
     }
   }
   const boxed=cars.filter(inBox);
   for(let i=0;i<boxed.length;i++) for(let j=i+1;j<boxed.length;j++){
     const p=boxed[i], q=boxed[j];
-    if(axis(p.a)===axis(q.a)||p.met.has(q.id)) continue;
+    if(axis(p.a)===axis(q.a)||p.met.has(q.id)||p.turned||q.turned) continue;
     const A=rect(p), B=rect(q);
     if(A.x<B.x+B.w&&B.x<A.x+A.w&&A.y<B.y+B.h&&B.y<A.y+A.h){
       p.met.add(q.id); q.met.add(p.id);
       const row=rain>0?3.4:2.6;
       p.argue=Math.max(p.argue,row); q.argue=Math.max(q.argue,row);
-      tension+=7;
+      tension+=7; breakStreak();
       bubbles.push({x:(A.x+A.w/2+B.x+B.w/2)/2,y:(A.y+A.h/2+B.y+B.h/2)/2,t:2.2,text:line('shout')});
       Sound.play('argue'); shake=.35; say(line('argue'));
     }
   }
+  for(const c of cars) if(c.turn) finishTurn(c);
   cars=cars.filter(c=>{
     if(c.s-c.len<SIZE) return true;
-    score++; tension-=.35;
+    cheer(); score+=multiplier(); tension-=.35;
+    if(c.boss){ score+=15; pop(MID,MID-96,'+15 Boro sir','#fde047'); }
     if(c.kind==='ambulance'){
-      if(c.age<17){ score+=5; tension-=12; Sound.play('bonus'); pop(MID,MID-90,'+5 Ambulance!','#4ade80'); say(line('saved')+' +5'); }
+      if(c.age<17){ score+=5; tension-=12; Sound.play('bonus'); pop(MID,MID-90,'+5 Ambulance!','#4ade80'); say(line('saved')+' +5'); if(++ambulances>=3) award('ambulance'); }
       else say(line('late'));
     }
     return false;
@@ -371,7 +432,7 @@ function step(dt){
     if(c.kind==='ambulance'&&c.wait>2) push+=2.5;
     else if(c.wait>13) push+=.2;
   }
-  for(const a of APPS) push+=Math.min(backlog[a],12)*.22*(closed(a)?.4:1);
+  for(const a of APPS) push+=Math.min(backlog[a],12)*.22*(blocked(a)?.4:1);
   tension=Math.max(0,Math.min(100,tension+(push*L.stress-1.3)*dt));
   honkWait-=dt;
   if(honkWait<=0&&cars.length){ Sound.play(HORNS[cars[Math.random()*cars.length|0].kind]); honkWait=Math.max(.35,2.4-tension/45)+Math.random()*1.2; }
@@ -386,35 +447,37 @@ function step(dt){
 function runEvents(dt){
   whistleCd=Math.max(0,whistleCd-dt); whistleFx=Math.max(0,whistleFx-dt);
   if(!vip&&time>nextVip){
-    vip={a:APPS[Math.random()*4|0],warn:5,left:12};
+    vip={a:APPS[chance.vip()*4|0],warn:5,left:12};
     Sound.play('vip'); say(line('vipSoon')+' ('+NAMES[vip.a]+')');
   } else if(vip){
     if(vip.warn>0){ vip.warn-=dt; if(vip.warn<=0){ say(line('vipShut')+' ('+NAMES[vip.a]+')'); whistle(true); } }
-    else if((vip.left-=dt)<=0){ say(line('vipOpen')); vip=null; nextVip=time+30+Math.random()*20; }
+    else if((vip.left-=dt)<=0){ say(line('vipOpen')); vip=null; nextVip=time+30+chance.vip()*20; }
   }
   if(rain>0){
-    if((rain-=dt)<=0){ rain=0; nextRain=time+30+Math.random()*25; say(line('dry')); }
-  } else if(time>nextRain){ rain=18+Math.random()*8; Sound.play('thunder'); say(line('rain')); }
+    if((rain-=dt)<=0){ rain=0; nextRain=time+30+chance.rain()*25; say(line('dry')); startFlood(); }
+  } else if(time>nextRain){ rain=18+chance.rain()*8; Sound.play('thunder'); say(line('rain')); }
   if(ai&&whistleCd<=0&&cars.some(c=>c.argue>0)) useWhistle();
 }
 function whistle(soft){ whistleFx=.8; Sound.play(soft?'short':'whistle'); }
 function useWhistle(){
   if(over||paused||whistleCd>0) return;
   const loud=cars.filter(c=>c.argue>0);
-  if(!loud.length){ say(line('noArgue')); return; }
+  if(!loud.length&&!(cow&&!cow.leaving)&&!hawk){ say(line('noArgue')); return; }
   loud.forEach(c=>c.argue=0);
   tension=Math.max(0,tension-6); whistleCd=18; whistle();
   bubbles=[{x:MID,y:MID,t:1.4,text:line('bubble')}];
   say(line('whistle'));
+  shoo();
 }
 function demand(ax){
   let d=0;
-  for(const c of cars) if(axis(c.a)===ax&&c.s<=LINE+.01&&(!closed(c.a)||c.kind==='ambulance')) d+=1+c.wait*.18+(c.kind==='ambulance'?60:0);
-  for(const a of APPS) if(axis(a)===ax&&!closed(a)) d+=backlog[a]*1.2;
+  for(const c of cars) if(axis(c.a)===ax&&c.s<=LINE+.01&&(!blocked(c.a)||c.kind==='ambulance')) d+=1+c.wait*.18+(c.kind==='ambulance'?60:0);
+  for(const a of APPS) if(axis(a)===ax&&!blocked(a)) d+=backlog[a]*1.2;
   return d;
 }
 function setSignals(ax){ for(const a of APPS) signal[a]=ax!==null&&axis(a)===ax; paintPad(); }
 function runAI(dt){
+  if(call) return;
   aiTimer+=dt;
   if(aiAxis===null){
     const next=demand('NS')>=demand('EW')?'NS':'EW';
@@ -430,12 +493,13 @@ function runAI(dt){
 
 function toggleMode(){ ai=!ai; reset(true); }
 function manual(){ if(ai){ ai=false; reset(true); } }
+const locked=()=>{ if(!ai&&call){ say('Boro sir er gari age! Lights locked.'); return true; } return false; };
 function flip(a){
-  if(over) return; manual(); signal[a]=!signal[a]; Sound.play('click'); paintPad();
+  if(over||locked()) return; manual(); signal[a]=!signal[a]; Sound.play('click'); paintPad();
   if(signal[a]&&crossInBox(axis(a))) say(line('middle'));
 }
 function pair(ax){
-  if(over) return; manual(); setSignals(ax); Sound.play('click');
+  if(over||locked()) return; manual(); setSignals(ax); Sound.play('click');
   if(ax===null) say(line('allStop')); else if(crossInBox(ax)) say(line('middle'));
 }
 function ui(){
@@ -444,8 +508,17 @@ function ui(){
   document.querySelectorAll('[data-l]').forEach(b=>{
     const on=b.dataset.l===level; b.className=on?'sel':''; b.setAttribute('aria-pressed',on);
   });
+  $('day').value=day; $('daily').classList.toggle('sel',daily); $('daily').setAttribute('aria-pressed',daily);
+  $('daily').textContent=daily?'Daily: on':'Daily challenge';
 }
-function setLevel(l){ level=l; loadBest(); reset(true); }
+function setLevel(l){ level=l; daily=false; reset(true); }
+function setDay(d){ day=d; daily=false; reset(true); }
+/* Today's challenge: normal difficulty, an ordinary day, and the same traffic for everyone. */
+function toggleDaily(){
+  daily=!daily; if(daily){ level='normal'; day='normal'; ai=false; }
+  reset(true);
+  if(daily) say('Ajker challenge! Shobar jonno eki traffic.');
+}
 function paintPad(){
   document.querySelectorAll('[data-a]').forEach(b=>{
     const on=signal[b.dataset.a];
@@ -456,7 +529,9 @@ function end(){
   over=true; Sound.play('jam');
   const record=!ai&&score>best;
   if(record){ best=score; try{localStorage.setItem(bestKey(),best)}catch(e){} }
-  $('final').textContent=(ai?'The AI officer':'You')+' moved '+score+' vehicles in '+clock(time)+'.'+(record?' New best!':'');
+  if(daily) award('daily');
+  choice=null; paintChoice();
+  $('final').textContent=(ai?'The AI officer':'You')+' scored '+score+' in '+clock(time)+'. Best streak '+bestStreak+'.'+(record?' New best!':'');
   const rank=rankFor(score,level);
   $('rank').textContent=(ai?'AI rank: ':'Apnar rank: ')+rank[1];
   $('quip').textContent=line('jam')+' '+rank[2];
@@ -521,8 +596,11 @@ function weather(){
 }
 function notices(){
   const list=[];
+  if(daily) list.push('DAILY CHALLENGE');
+  else if(day!=='normal') list.push(DAYS[day].name.toUpperCase());
   if(vip) list.push(vip.warn>0?'VIP IN '+Math.ceil(vip.warn)+'s: '+NAMES[vip.a].toUpperCase():'VIP: '+NAMES[vip.a].toUpperCase()+' CLOSED '+Math.ceil(vip.left)+'s');
   if(rain>0) list.push('MONSOON RAIN');
+  chaosNotices(list);
   g.font='700 13px "Baloo Da 2",monospace'; g.textAlign='right'; g.textBaseline='middle';
   list.forEach((t,i)=>{
     const w=g.measureText(t).width+22, y=46+i*32;
@@ -533,10 +611,10 @@ function draw(){
   g.save();
   if(shake>0) g.translate((Math.random()-.5)*shake*16,(Math.random()-.5)*shake*16);
   scenery();
-  exhaust(); cars.forEach(vehicle);
-  barricade(); wires(); nightLight(); signals(); officer(); birds(); weather();
+  drawFlood(); exhaust(); cars.forEach(vehicle);
+  barricade(); wires(); nightLight(); signals(); drawChaos(); officer(); birds(); weather();
   g.restore();
-  notices();
+  notices(); drawCombo();
   g.font='700 14px "Baloo Da 2",sans-serif'; g.textAlign='center'; g.textBaseline='middle';
   for(const b of bubbles){
     const w=g.measureText(b.text).width+18;
@@ -567,13 +645,26 @@ $('sfx').onclick=()=>{ Sound.toggleSfx(); soundLabels(); Sound.play('bell'); };
 $('music').onclick=()=>{ Sound.toggleMusic(); soundLabels(); };
 soundLabels();
 $('share').onclick=async()=>{
-  const text=(ai?'The AI officer':'I')+' moved '+score+' vehicles through a Dhaka junction on '+level+' before the total jam. Rank: '+rankFor(score,level)[1]+'. Can you beat it?';
+  const text=(ai?'The AI officer':'I')+' scored '+score+' at a Dhaka junction ('+(daily?'daily challenge '+today():DAYS[day].name+', '+level)+') before the total jam. Rank: '+rankFor(score,level)[1]+'. Can you beat it?';
   try{ await navigator.clipboard.writeText(text); $('share').textContent='Copied!'; }catch(e){ $('share').textContent=text; }
   setTimeout(()=>$('share').textContent='Copy my score',3000);
 };
 document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>flip(b.dataset.a));
 document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>setLevel(b.dataset.l));
 $('whistle').onclick=useWhistle;
+$('day').innerHTML=Object.entries(DAYS).map(([k,d])=>'<option value="'+k+'">'+d.name+'</option>').join('');
+$('day').onchange=e=>{ e.target.blur(); setDay(e.target.value); };
+$('daily').onclick=toggleDaily;
+$('c1').onclick=()=>pick(0);
+$('c2').onclick=()=>pick(1);
+$('card').onclick=saveCard;
+function showBadges(on){
+  if(on){ resumePaused=paused; setPaused(true); paintBadges(); } else setPaused(resumePaused);
+  introOpen=on; $('badgebox').classList.toggle('show',on); document.querySelector('.app').inert=on;
+  if(on) $('closebadges').focus();
+}
+$('badges').onclick=()=>showBadges(true);
+$('closebadges').onclick=()=>showBadges(false);
 cv.addEventListener('pointerdown',e=>{
   const r=cv.getBoundingClientRect();
   const x=(e.clientX-r.left)/r.width*SIZE-MID, y=(e.clientY-r.top)/r.height*SIZE-MID;
@@ -602,9 +693,11 @@ $('start').onclick=()=>{ showIntro(false); ai=false; reset(true); };
 $('watch').onclick=dismissIntro;
 $('help').onclick=()=>openIntro(false);
 addEventListener('keydown',e=>{
-  if(introOpen){ if(e.key==='Escape') dismissIntro(); return; }
-  if(e.target.tagName==='INPUT') return;
+  if(introOpen){ if(e.key==='Escape'){ if($('badgebox').classList.contains('show')) showBadges(false); else dismissIntro(); } return; }
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT') return;
   if(e.ctrlKey||e.metaKey||e.altKey) return;
+  const answer={Digit1:0,Numpad1:0,Digit2:1,Numpad2:1}[e.code];
+  if(answer!==undefined){ pick(answer); return; }
   /* Physical key positions, so WASD works on any keyboard language. */
   const k={ArrowUp:'N',ArrowRight:'E',ArrowDown:'S',ArrowLeft:'W',KeyW:'N',KeyD:'E',KeyS:'S',KeyA:'W'}[e.code];
   if(k){ e.preventDefault(); if(!e.repeat) flip(k); }
@@ -612,10 +705,13 @@ addEventListener('keydown',e=>{
   else if(e.code==='Space'&&e.target.tagName!=='BUTTON'){ e.preventDefault(); pair(null); }
 });
 
-let last=performance.now();
+/* The rules advance in fixed ticks, so the daily challenge plays the same on every screen. */
+const TICK=1/60;
+let last=performance.now(), owed=0;
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000); last=now;
-  step(dt); effects(paused?0:dt); draw(); portrait(); hud();
+  for(owed+=dt;owed>=TICK;owed-=TICK) step(TICK);
+  effects(paused?0:dt); draw(); portrait(); hud();
   Sound.ambience(cars.length,rain>0,!paused&&!over);
   requestAnimationFrame(loop);
 }

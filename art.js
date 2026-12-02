@@ -73,6 +73,7 @@ function officerPose(){
   return ns&&ew?'wild':ns?'ahead':ew?'side':'stop';
 }
 function officer(){
+  if(tea){ emptyPodium(); return; }
   g.save(); g.translate(MID,MID+3); g.scale(1.12,1.12);
   figure(officerPose(),time,tension,rain>0);
   g.restore();
