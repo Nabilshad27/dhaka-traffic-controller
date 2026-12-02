@@ -8,7 +8,8 @@ A browser game about running one very busy Dhaka junction. An AI officer plays w
 - A traffic police officer with a whistle that breaks up arguments
 - VIP road closures and monsoon rain
 - Easy, Normal and Hard levels, each with its own best score
-- A how-to-play opening screen
+- A movie-poster opening screen with how to play
+- Sergeant Moti bhai, witty Banglish commentary and end-of-shift ranks
 - Sound effects and background music generated in the browser, with a volume slider
 - Evening lighting, shopfronts with Bangla signs and pedestrians
 
@@ -29,6 +30,7 @@ No build step and no dependencies. Open `index.html` in a browser, or serve the 
 ## Files
 
 - `index.html`: layout, game rules and the AI officer
+- `lines.js`: commentary, officer moods and ranks
 - `art.js`: scenery, officer, lighting and effects
 - `audio.js`: sound effects and music
 

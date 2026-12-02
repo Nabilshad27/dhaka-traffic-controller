@@ -188,7 +188,6 @@ function officer(){
     for(const r of [34,54,76]){ g.beginPath(); g.arc(MID,MID-18,r+(.8-whistleFx)*50,0,7); g.stroke(); }
   }
 }
-const MOODS=[[25,'All smooth, boss.'],[50,'Getting busy...'],[75,'Uff! Too many horns!'],[101,'Help! Total jam coming!']];
 let faceCtx=null;
 function portrait(){
   const el=document.getElementById('face'); if(!el) return;
@@ -201,8 +200,8 @@ function portrait(){
   figure(officerPose(),time,tension,rain>0);
   g.restore();
   g=main;
-  const line=MOODS.find(m=>tension<m[0])[1], q=document.getElementById('mood');
-  if(q.textContent!==line) q.textContent=line;
+  const text=moodLine(tension,time), q=document.getElementById('mood');
+  if(q.textContent!==text) q.textContent=text;
 }
 
 /* Short-lived pop-up text and camera shake. */

@@ -56,9 +56,16 @@ button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 .intro li{display:grid;grid-template-columns:34px 1fr;gap:10px;font-size:14px;line-height:1.45}
 .intro li i{font-style:normal;font-size:20px;text-align:center}
 .intro li b{display:block;color:var(--sun)}
-.intro .row{margin-top:16px}
+.intro .row{margin-top:8px;position:sticky;bottom:-16px;background:var(--panel);padding:10px 0 20px;margin-bottom:-16px}
 .intro .primary{width:auto}
 @media (max-width:420px){.intro .row{grid-template-columns:1fr}}
+.poster{text-align:center;border:3px solid #b91c1c;outline:3px solid var(--sun);border-radius:10px;padding:14px 10px;margin:3px 3px 14px;color:#4c0b0b;
+  background:repeating-conic-gradient(from 0deg at 50% 110%,#fbbf24 0 7deg,#fde047 7deg 14deg)}
+.poster span{display:block;font:700 11px "Space Mono",monospace;letter-spacing:.14em;text-transform:uppercase}
+.poster h2{font-size:clamp(30px,8vw,48px);line-height:1.02;margin:6px 0;color:#b91c1c;text-shadow:3px 3px 0 #fff,6px 6px 0 rgba(76,11,11,.35)}
+.intro .sheet h3{font-size:18px}
+button small{display:block;font:400 11px "Space Mono",monospace;opacity:.75;margin-top:2px}
+#rank{font-size:22px;font-weight:700;color:var(--go)}
 #msg{min-height:42px;font-size:14px;line-height:1.5;margin-top:6px;color:var(--sun)}
 @media (max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.stage{max-width:720px}}
 </style>
@@ -71,12 +78,14 @@ button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
     <div class="over" id="over">
       <h2>TOTAL JAM!</h2>
       <p id="final"></p>
-      <button class="primary" id="again" style="max-width:240px">Try again</button>
+      <p id="rank"></p>
+      <p id="quip"></p>
+      <button class="primary" id="again" style="max-width:240px">Arekbar, boss<small>Try again</small></button>
       <button id="share">Copy my score</button>
     </div>
   </div>
   <aside>
-    <div class="card"><button class="primary" id="take">Take over from the AI</button><div class="duty"><canvas id="face" width="152" height="152" aria-label="The traffic officer"></canvas><div><div id="mood"></div><div id="msg" aria-live="polite"></div></div></div></div>
+    <div class="card"><button class="primary" id="take">Take over from the AI</button><div class="duty"><canvas id="face" width="152" height="152" aria-label="Sergeant Moti bhai, the traffic officer"></canvas><div><span class="label">Sergeant Moti bhai</span><div id="mood"></div><div id="msg" aria-live="polite"></div></div></div></div>
     <div class="card stats">
       <div><b id="score">0</b><span class="label">Passed</span></div>
       <div><b id="time">0:00</b><span class="label">Time</span></div>
@@ -104,9 +113,13 @@ button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 </div>
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
   <div class="sheet">
-    <span class="label">How to play</span>
-    <h2 id="introTitle">Keep the junction moving</h2>
-    <p>You are the traffic police. Move as many vehicles as you can before the city jams.</p>
+    <div class="poster">
+      <span>Dhaka Road Cinema presents</span>
+      <h2 id="introTitle">JAM CHARBE NA</h2>
+      <span>Starring rickshaw · CNG · bus · and Sergeant Moti bhai</span>
+    </div>
+    <h3>How to play</h3>
+    <p>You are on traffic duty. Move as many vehicles as you can before the city jams.</p>
     <ol>
       <li><i aria-hidden="true">🚦</i><span><b>Control the signals</b>Tap a road, use the arrow keys or the signal buttons. Space stops everyone.</span></li>
       <li><i aria-hidden="true">✋</i><span><b>Clear the middle first</b>Stop all, wait, then switch. Buses and bikes push in, and crossing vehicles end up arguing.</span></li>
@@ -120,6 +133,7 @@ button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
     </div>
   </div>
 </div>
+<script src="lines.js"></script>
 <script src="audio.js"></script>
 <script src="art.js"></script>
 <script>
@@ -139,7 +153,8 @@ const KINDS={
   bus:     {len:84,w:31,v:72,acc:55,weight:.10,push:true},
   ambulance:{len:52,w:27,v:112,acc:120,weight:0,push:false}
 };
-const SHOUTS=['Oi mama!','Brake koi?','Side den!','Dekhe chalan!','Ei je bhai!'];
+const label=(main,hint)=>main+'<small>'+hint+'</small>';
+let cartTalk=0, panicked=false;
 let cars, signal, score, time, tension, backlog, ai, aiAxis, aiTimer, over=false, paused=false, nextAmb, bubbles, trees, nid=0;
 let best=0, honkWait=0, sirenWait=0, msgTimer=0;
 const LEVELS={easy:{base:.45,ramp:.0065,stress:.65},normal:{base:.6,ramp:.0105,stress:.9},hard:{base:.85,ramp:.016,stress:1.15}};
@@ -157,7 +172,8 @@ function reset(keepMode){
   if(!keepMode) ai=true;
   $('over').classList.remove('show'); $('pause').textContent='Pause';
   for(const a of APPS){ spawn(a); cars[cars.length-1].s=60+Math.random()*160; }
-  say(ai?'The AI officer is on duty. Watch, or take over.':'You are on duty. Choose who goes.');
+  cartTalk=8; panicked=false;
+  say(line(ai?'aiStart':'youStart'));
   ui();
 }
 function say(t){ $('msg').textContent=t; msgTimer=6; }
@@ -181,6 +197,7 @@ function spawn(a,kind){
   const k=KINDS[kind];
   cars.push({id:++nid,a,lane,kind,len:k.len,w:k.w,vmax:k.v*(.9+Math.random()*.2),acc:k.acc,push:k.push,s:0,v:k.v*.5,wait:0,argue:0,met:new Set(),age:0,
     tint:['#e8e8ec','#c0392b','#2d6cdf','#8e8e99','#f1c40f','#16a085'][Math.random()*6|0]});
+  if(kind==='pushcart'&&time>cartTalk){ say(line('cart')); cartTalk=time+25; }
   return true;
 }
 function rect(c){
@@ -206,7 +223,7 @@ function step(dt){
   }
   if(time>nextAmb){
     const a=APPS[Math.random()*4|0];
-    if(spawn(a,'ambulance')){ sirenWait=0; say('Ambulance coming from the '+NAMES[a]+'!'); nextAmb=time+28+Math.random()*18; }
+    if(spawn(a,'ambulance')){ sirenWait=0; say(line('ambulance')+' ('+NAMES[a]+')'); nextAmb=time+28+Math.random()*18; }
   }
   if(ai) runAI(dt);
 
@@ -241,16 +258,16 @@ function step(dt){
       const row=rain>0?3.4:2.6;
       p.argue=Math.max(p.argue,row); q.argue=Math.max(q.argue,row);
       tension+=7;
-      bubbles.push({x:(A.x+A.w/2+B.x+B.w/2)/2,y:(A.y+A.h/2+B.y+B.h/2)/2,t:2.2,text:SHOUTS[Math.random()*SHOUTS.length|0]});
-      Sound.play('argue'); shake=.35; say('Two vehicles met in the middle. Now they are arguing.');
+      bubbles.push({x:(A.x+A.w/2+B.x+B.w/2)/2,y:(A.y+A.h/2+B.y+B.h/2)/2,t:2.2,text:line('shout')});
+      Sound.play('argue'); shake=.35; say(line('argue'));
     }
   }
   cars=cars.filter(c=>{
     if(c.s-c.len<SIZE) return true;
     score++; tension-=.35;
     if(c.kind==='ambulance'){
-      if(c.age<17){ score+=5; tension-=12; Sound.play('bonus'); pop(MID,MID-90,'+5 Ambulance!','#4ade80'); say('Ambulance through quickly. +5'); }
-      else say('The ambulance got through, but late.');
+      if(c.age<17){ score+=5; tension-=12; Sound.play('bonus'); pop(MID,MID-90,'+5 Ambulance!','#4ade80'); say(line('saved')+' +5'); }
+      else say(line('late'));
     }
     return false;
   });
@@ -267,7 +284,8 @@ function step(dt){
   sirenWait-=dt;
   if(sirenWait<=0&&cars.some(c=>c.kind==='ambulance')){ Sound.play('siren'); sirenWait=1.3; }
   bubbles=bubbles.filter(b=>(b.t-=dt)>0);
-  if(msgTimer>0&&(msgTimer-=dt)<=0) $('msg').textContent=ai?'AI officer on duty.':'You are on duty.';
+  if(tension>70&&!panicked){ panicked=true; say(line('panic')); } else if(tension<50) panicked=false;
+  if(msgTimer>0&&(msgTimer-=dt)<=0) $('msg').textContent=ai?'AI Moti bhai duty te.':'Duty apnar, boss.';
   if(tension>=100) end();
 }
 
@@ -275,25 +293,25 @@ function runEvents(dt){
   whistleCd=Math.max(0,whistleCd-dt); whistleFx=Math.max(0,whistleFx-dt);
   if(!vip&&time>nextVip){
     vip={a:APPS[Math.random()*4|0],warn:5,left:12};
-    Sound.play('vip'); say('VIP movement soon! The '+NAMES[vip.a]+' road will close.');
+    Sound.play('vip'); say(line('vipSoon')+' ('+NAMES[vip.a]+')');
   } else if(vip){
-    if(vip.warn>0){ vip.warn-=dt; if(vip.warn<=0){ say(NAMES[vip.a]+' road closed for the VIP.'); whistle(true); } }
-    else if((vip.left-=dt)<=0){ say(NAMES[vip.a]+' road is open again.'); vip=null; nextVip=time+30+Math.random()*20; }
+    if(vip.warn>0){ vip.warn-=dt; if(vip.warn<=0){ say(line('vipShut')+' ('+NAMES[vip.a]+')'); whistle(true); } }
+    else if((vip.left-=dt)<=0){ say(line('vipOpen')); vip=null; nextVip=time+30+Math.random()*20; }
   }
   if(rain>0){
-    if((rain-=dt)<=0){ rain=0; nextRain=time+30+Math.random()*25; say('The rain has stopped.'); }
-  } else if(time>nextRain){ rain=18+Math.random()*8; Sound.play('thunder'); say('Monsoon rain! Everyone slows down.'); }
+    if((rain-=dt)<=0){ rain=0; nextRain=time+30+Math.random()*25; say(line('dry')); }
+  } else if(time>nextRain){ rain=18+Math.random()*8; Sound.play('thunder'); say(line('rain')); }
   if(ai&&whistleCd<=0&&cars.some(c=>c.argue>0)) useWhistle();
 }
 function whistle(soft){ whistleFx=.8; Sound.play(soft?'short':'whistle'); }
 function useWhistle(){
   if(over||paused||whistleCd>0) return;
   const loud=cars.filter(c=>c.argue>0);
-  if(!loud.length){ say('Nobody is arguing. Save the whistle.'); return; }
+  if(!loud.length){ say(line('noArgue')); return; }
   loud.forEach(c=>c.argue=0);
   tension=Math.max(0,tension-6); whistleCd=18; whistle();
-  bubbles=[{x:MID,y:MID,t:1.4,text:'PHWEEEP! Cholen!'}];
-  say('The officer broke up the argument.');
+  bubbles=[{x:MID,y:MID,t:1.4,text:line('bubble')}];
+  say(line('whistle'));
 }
 function demand(ax){
   let d=0;
@@ -318,10 +336,16 @@ function runAI(dt){
 
 function toggleMode(){ ai=!ai; reset(true); }
 function manual(){ if(ai){ ai=false; reset(true); } }
-function flip(a){ if(over) return; manual(); signal[a]=!signal[a]; Sound.play('click'); paintPad(); }
-function pair(ax){ if(over) return; manual(); setSignals(ax); Sound.play('click'); }
+function flip(a){
+  if(over) return; manual(); signal[a]=!signal[a]; Sound.play('click'); paintPad();
+  if(signal[a]&&crossInBox(axis(a))) say(line('middle'));
+}
+function pair(ax){
+  if(over) return; manual(); setSignals(ax); Sound.play('click');
+  if(ax===null) say(line('allStop')); else if(crossInBox(ax)) say(line('middle'));
+}
 function ui(){
-  $('take').textContent=ai?'Take over from the AI':'Hand back to the AI';
+  $('take').innerHTML=ai?label('Duty nin','Take over from the AI'):label('AI Moti bhai ke den','Hand back to the AI');
   $('best').textContent=best; paintPad();
   document.querySelectorAll('[data-l]').forEach(b=>{
     const on=b.dataset.l===level; b.className=on?'sel':''; b.setAttribute('aria-pressed',on);
@@ -339,6 +363,9 @@ function end(){
   const record=!ai&&score>best;
   if(record){ best=score; try{localStorage.setItem(bestKey(),best)}catch(e){} }
   $('final').textContent=(ai?'The AI officer':'You')+' moved '+score+' vehicles in '+clock(time)+'.'+(record?' New best!':'');
+  const rank=rankFor(score,level);
+  $('rank').textContent=(ai?'AI rank: ':'Apnar rank: ')+rank[1];
+  $('quip').textContent=line('jam')+' '+rank[2];
   $('over').classList.add('show'); ui();
   if(ai) setTimeout(()=>{ if(over&&ai) reset(true); },5000);
 }
@@ -468,7 +495,7 @@ $('sfx').onclick=()=>{ Sound.toggleSfx(); soundLabels(); Sound.play('bell'); };
 $('music').onclick=()=>{ Sound.toggleMusic(); soundLabels(); };
 soundLabels();
 $('share').onclick=async()=>{
-  const text='I moved '+score+' vehicles through a Dhaka junction on '+level+' before the total jam. Can you beat it?';
+  const text=(ai?'The AI officer':'I')+' moved '+score+' vehicles through a Dhaka junction on '+level+' before the total jam. Rank: '+rankFor(score,level)[1]+'. Can you beat it?';
   try{ await navigator.clipboard.writeText(text); $('share').textContent='Copied!'; }catch(e){ $('share').textContent=text; }
   setTimeout(()=>$('share').textContent='Copy my score',3000);
 };
@@ -494,9 +521,9 @@ function showIntro(on){
 }
 function openIntro(firstVisit){
   resumePaused=!firstVisit&&paused; setPaused(true);
-  $('start').textContent=firstVisit?'Start playing':'Start a new shift';
-  $('watch').textContent=firstVisit?'Watch the AI first':'Back to the game';
-  showIntro(true); $('start').focus();
+  $('start').innerHTML=firstVisit?label('Duty te namen','Start playing'):label('Notun duty','Start a new shift');
+  $('watch').innerHTML=firstVisit?label('Age Moti bhai ke dekhen','Watch the AI first'):label('Game e firen','Back to the game');
+  showIntro(true); $('start').focus({preventScroll:true}); $('intro').scrollTop=0;
 }
 function dismissIntro(){ showIntro(false); setPaused(resumePaused); }
 $('start').onclick=()=>{ showIntro(false); ai=false; reset(true); };
