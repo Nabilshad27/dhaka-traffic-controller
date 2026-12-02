@@ -78,47 +78,84 @@ button small{display:block;font:500 13px "Baloo Da 2",sans-serif;opacity:.8;marg
 #rank{font-size:22px;font-weight:700;color:var(--go)}
 #msg{min-height:42px;font-size:14px;line-height:1.5;margin-top:6px;color:var(--sun)}
 
-/* Loud, readable side panel */
-.app{max-width:1180px;grid-template-columns:minmax(0,1fr) 380px}
-h1{font-size:clamp(24px,3.8vw,40px);color:#fff;text-shadow:3px 3px 0 #4c1d95}
+/* Bold side panels around a big junction */
+body{padding:10px 16px}
+.app{max-width:1060px;gap:10px 14px;grid-template-columns:minmax(0,1fr) 310px;grid-template-rows:auto auto 1fr}
+header{align-items:center}
+.stage{grid-column:1;grid-row:2/4;max-width:min(100%,calc(100vh - 82px))}
+.left{grid-column:2;grid-row:2}
+.right{grid-column:2;grid-row:3}
+aside{gap:10px;min-width:0}
+h1{font-size:clamp(22px,2.6vw,34px);line-height:1.25;color:#fff;text-shadow:3px 3px 0 #4c1d95}
 h1 em{color:#c6ff4d;text-shadow:3px 3px 0 #ff3d8b}
-.tag{font-size:17px;font-weight:700;color:#99f6e4}
-.card{border-width:2px;border-radius:18px;padding:16px;background:linear-gradient(165deg,#18222b,#11161c)}
-.label{display:inline-block;font:800 15px "Baloo Da 2",sans-serif;letter-spacing:.08em;color:#99f6e4}
-#take{font-size:27px;line-height:1.15;padding:16px 12px;border-radius:16px;border:3px solid #0b0e11;background:#ff3d8b;color:#fff;box-shadow:0 6px 0 #8f1850;margin-bottom:6px}
-#take small{font-size:17px;font-weight:700;opacity:.95}
-.duty{gap:14px;margin-top:14px}
-#face{width:96px;height:96px;border-radius:18px;border:3px solid #5eead4}
-.duty .label{color:#f9a8d4;font-size:13px}
-#mood{font-weight:800;font-size:23px;line-height:1.2}
-#msg{font-weight:700;font-size:18px;line-height:1.35;min-height:50px}
-.stats{gap:8px;padding:12px}
-.stats>div{background:#0d1217;border-radius:14px;padding:6px 2px 10px;border-bottom:4px solid currentColor;color:#5eead4}
+.tag{font-size:16px;font-weight:700;color:#99f6e4}
+.card{border-width:2px;border-radius:16px;padding:12px;background:linear-gradient(165deg,#18222b,#11161c)}
+.label{display:inline-block;font:800 13px "Baloo Da 2",sans-serif;letter-spacing:.07em;color:#99f6e4}
+#take{line-height:1.15;padding:11px 10px;border-radius:14px;border:3px solid #0b0e11;background:#ff3d8b;color:#fff;box-shadow:0 5px 0 #8f1850;margin-bottom:5px}
+#take small{font-size:15px;font-weight:700;opacity:.95}
+.duty{gap:11px;margin-top:10px}
+#face{width:78px;height:78px;border-radius:15px;border:3px solid #5eead4}
+.duty .label{color:#f9a8d4;font-size:12px}
+#mood{font-weight:800;font-size:19px;line-height:1.2}
+#msg{font-weight:700;font-size:15px;line-height:1.3;min-height:40px;margin-top:3px}
+.stats{gap:7px;padding:9px}
+.stats>div{background:#0d1217;border-radius:12px;padding:3px 2px 6px;border-bottom:4px solid currentColor;color:#5eead4}
 .stats>div:nth-child(2){color:#fde047}
 .stats>div:nth-child(3){color:#ff7ab0}
-.stats b{font:400 33px/1.4 Bungee,"Baloo Da 2",cursive;color:inherit}
-.stats .label{font-size:13px;color:#e9fffb;letter-spacing:.04em}
-.bar{height:26px;border-radius:13px;border:2px solid #34464e;margin-top:10px}
+.stats b{font:400 26px/1.4 Bungee,"Baloo Da 2",cursive;color:inherit}
+.stats .label{font-size:12px;color:#e9fffb;letter-spacing:.03em}
+.bar{height:20px;border-radius:10px;border:2px solid #34464e;margin-top:7px}
 .bar i{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.28) 0 8px,transparent 8px 16px)}
-aside button{font-weight:800;font-size:19px;border-width:2px;border-radius:13px;padding:12px 8px}
-aside #take{font-size:27px}
-.pad{gap:8px}
-.pad button{min-height:62px;font-size:21px}
+aside button{font-weight:800;font-size:17px;line-height:1.2;border-width:2px;border-radius:12px;padding:9px 6px}
+aside #take{font-size:23px}
+.pad{gap:7px;margin-top:8px}
+.pad button{min-height:54px;font-size:19px}
 .pad button.st{background:#6d1f2c;color:#fff}
 .pad button.go{box-shadow:0 0 18px rgba(74,222,128,.6)}
 #stopall{background:#fde047;color:#2a2000;border-color:#fde047}
-.row{gap:8px;margin-top:8px}
+.row{gap:7px;margin-top:7px}
 #ns,#ew{background:#1d4f91;border-color:#5aa9ff}
-#whistle{margin-top:8px;background:#fde047;border-color:#fde047;color:#2a2000;font-size:20px}
+#whistle{margin-top:7px;min-height:46px;background:#fde047;border-color:#fde047;color:#2a2000}
 #whistle:disabled{background:#2c2a18;color:#d8cf94;border-color:#6b6330;opacity:1}
-.volume{margin-top:12px}
-.volume output{font-size:17px;font-weight:800;color:#fff;width:50px}
-.levels{gap:8px}
+.volume{margin-top:8px;gap:8px}
+.volume output{font-size:15px;font-weight:800;color:#fff;width:44px}
+.levels{gap:7px;margin-top:7px}
 .levels button.sel{background:#c6ff4d;border-color:#c6ff4d;color:#17240a}
 #help{background:#4c1d95;border-color:#a78bfa}
 #pause{background:#25333b}
-@media (max-width:1000px){.app{grid-template-columns:minmax(0,1fr) 330px}.stats b{font-size:27px}.pad button{font-size:18px}}
-@media (max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.stage{max-width:720px}}
+/* Wide screens: the junction fills the height, with a panel on each side so nothing needs scrolling. */
+@media (min-width:1100px){
+  .app{--side:300px;--board:min(calc(100vh - 82px),calc(100vw - 2*var(--side) - 62px));max-width:none;justify-content:center;grid-template-columns:var(--side) var(--board) var(--side);grid-template-rows:auto auto}
+  .stage{grid-column:2;grid-row:2;max-width:none}
+  .left{grid-column:1;grid-row:2}
+  .right{grid-column:3;grid-row:2}
+}
+/* Shorter laptop windows: tighten the panels. */
+@media (min-width:861px) and (max-height:720px){
+  .card{padding:9px}
+  aside{gap:7px}
+  .tag{display:none}
+  h1{font-size:22px}
+  .stage{max-width:min(100%,calc(100vh - 68px))}
+  .app{--board:min(calc(100vh - 68px),calc(100vw - 2*var(--side) - 62px))}
+  #face{width:62px;height:62px}
+  #take small{font-size:13px}
+  aside #take{font-size:19px;padding:7px}
+  #mood{font-size:16px}
+  #msg{font-size:13px;min-height:34px}
+  .stats b{font-size:21px}
+  aside button{font-size:15px;padding:6px}
+  .pad button{min-height:42px;font-size:16px}
+  #whistle{min-height:36px}
+  .bar{height:16px}
+}
+@media (max-width:860px){
+  .app{display:flex;flex-direction:column;max-width:720px}
+  .stage{width:100%;max-width:720px;align-self:center}
+  aside{display:contents}
+  .levelcard{order:2}
+  #help{order:3}
+}
 </style>
 </head>
 <body>
@@ -135,7 +172,7 @@ aside #take{font-size:27px}
       <button id="share">Copy my score</button>
     </div>
   </div>
-  <aside>
+  <aside class="left">
     <div class="card"><button class="primary" id="take">Take over from the AI</button><div class="duty"><canvas id="face" width="152" height="152" aria-label="Sergeant Moti bhai, the traffic officer"></canvas><div><span class="label">Sergeant Moti bhai</span><div id="mood"></div><div id="msg" aria-live="polite"></div></div></div></div>
     <div class="card stats">
       <div><b id="score">0</b><span class="label">Passed</span></div>
@@ -143,8 +180,14 @@ aside #take{font-size:27px}
       <div><b id="best">0</b><span class="label">Your best</span></div>
     </div>
     <div class="card"><span class="label">City tension</span><div class="bar"><i id="tension"></i></div></div>
+    <div class="card levelcard"><span class="label">Difficulty (starts a new shift)</span>
+      <div class="levels"><button data-l="easy">Easy</button><button data-l="normal">Normal</button><button data-l="hard">Hard</button></div>
+    </div>
+    <button id="help">How to play</button>
+  </aside>
+  <aside class="right">
     <div class="card">
-      <span class="label">Signals (tap a road or use arrow keys)</span>
+      <span class="label">Signals (tap a road or arrow keys)</span>
       <div class="pad">
         <span></span><button data-a="N">North</button><span></span>
         <button data-a="W">West</button><button id="stopall">All stop</button><button data-a="E">East</button>
@@ -156,10 +199,6 @@ aside #take{font-size:27px}
       <label class="volume"><span class="label">Volume</span><input type="range" id="vol" min="0" max="100" step="5"><output id="volnum" for="vol"></output></label>
       <div class="row" style="grid-template-columns:1fr"><button id="pause">Pause</button></div>
     </div>
-    <div class="card"><span class="label">Difficulty (starts a new shift)</span>
-      <div class="levels"><button data-l="easy">Easy</button><button data-l="normal">Normal</button><button data-l="hard">Hard</button></div>
-    </div>
-    <button id="help">How to play</button>
   </aside>
 </div>
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
