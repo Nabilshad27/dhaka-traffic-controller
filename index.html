@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dhaka Traffic Controller</title>
+<meta name="description" content="Run a busy Dhaka junction. Watch the AI officer, then take over.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0e11;--panel:#12181c;--line:#26343a;--ink:#f2f6f5;--muted:#a9b8b5;--blue:#5aa9ff;--sun:#fde68a;--go:#4ade80;--stop:#ff6b6b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Space Grotesk",system-ui,sans-serif;padding:16px;min-height:100vh}
+.app{max-width:1060px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+h1{font-size:clamp(22px,3.4vw,32px);letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--blue)}
+.tag{font:12px "Space Mono",monospace;color:var(--muted)}
+.stage{position:relative;width:100%;max-width:min(720px,calc(100vh - 100px));justify-self:center}
+#c{display:block;width:100%;aspect-ratio:1;border-radius:12px;border:1px solid var(--line);touch-action:manipulation;cursor:pointer}
+.over{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(6,9,11,.86);border-radius:12px;text-align:center;padding:24px}
+.over.show{display:flex}
+.over h2{font-size:34px;color:var(--sun)}
+aside{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.label{font:11px "Space Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats b{display:block;font-size:26px;color:var(--blue)}
+.bar{height:14px;background:#1d272c;border-radius:7px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--go)}
+button{font:700 14px "Space Grotesk",system-ui,sans-serif;background:#1a2328;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:11px 12px;cursor:pointer}
+button:hover{border-color:var(--blue)}
+button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.primary{background:var(--blue);border-color:var(--blue);color:#07111c;width:100%;font-size:16px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.pad button.go{background:var(--go);color:#052e16;border-color:var(--go)}
+.pad button.st{background:#3a1b1f;border-color:var(--stop)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.levels button.sel{background:var(--sun);border-color:var(--sun);color:#221a02}
+#whistle{width:100%;margin-top:6px;border-color:var(--sun)}
+#whistle:disabled{opacity:.5;cursor:default}
+.duty{display:flex;gap:12px;align-items:center;margin-top:10px}
+#face{width:76px;height:76px;flex:none;border-radius:13px}
+.duty #msg{margin:4px 0 0}
+#mood{font-weight:700;font-size:14px}
+p.help{font-size:14px;color:var(--muted);line-height:1.5;margin-top:6px}
+#msg{min-height:42px;font-size:14px;line-height:1.5;margin-top:6px;color:var(--sun)}
+@media (max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.stage{max-width:720px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><h1>Dhaka <em>Traffic</em> Controller</h1><span class="tag">One junction. Everyone is in a hurry.</span></header>
+  <div class="stage">
+    <canvas id="c" width="720" height="720" aria-label="A four-way road junction with moving traffic"></canvas>
+    <div class="over" id="over">
+      <h2>TOTAL JAM!</h2>
+      <p id="final"></p>
+      <button class="primary" id="again" style="max-width:240px">Try again</button>
+      <button id="share">Copy my score</button>
+    </div>
+  </div>
+  <aside>
+    <div class="card"><button class="primary" id="take">Take over from the AI</button><div class="duty"><canvas id="face" width="152" height="152" aria-label="The traffic officer"></canvas><div><div id="mood"></div><div id="msg" aria-live="polite"></div></div></div></div>
+    <div class="card stats">
+      <div><b id="score">0</b><span class="label">Passed</span></div>
+      <div><b id="time">0:00</b><span class="label">Time</span></div>
+      <div><b id="best">0</b><span class="label">Your best</span></div>
+    </div>
+    <div class="card"><span class="label">City tension</span><div class="bar"><i id="tension"></i></div></div>
+    <div class="card">
+      <span class="label">Signals (tap a road or use arrow keys)</span>
+      <div class="pad">
+        <span></span><button data-a="N">North</button><span></span>
+        <button data-a="W">West</button><button id="stopall">All stop</button><button data-a="E">East</button>
+        <span></span><button data-a="S">South</button><span></span>
+      </div>
+      <div class="row"><button id="ns">North + South</button><button id="ew">East + West</button></div>
+      <button id="whistle">Police whistle (W)</button>
+      <div class="row"><button id="sfx">Effects: on</button><button id="music">Music: on</button></div>
+      <div class="row" style="grid-template-columns:1fr"><button id="pause">Pause</button></div>
+    </div>
+    <div class="card"><span class="label">Difficulty (starts a new shift)</span>
+      <div class="levels"><button data-l="easy">Easy</button><button data-l="normal">Normal</button><button data-l="hard">Hard</button></div>
+    </div>
+    <div class="card"><span class="label">How to play</span>
+      <p class="help">Let one direction pair flow at a time. Before switching, wait for the middle to clear: buses and bikes push in, and crossing vehicles end up arguing. Blow the police whistle to break up arguments. Get ambulances through fast. Watch for slow pushcarts, VIP road closures and monsoon rain. If tension fills up, the city jams. Sound starts after your first tap or key press.</p>
+    </div>
+  </aside>
+</div>
+<script src="audio.js"></script>
+<script src="art.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const cv=$('c');
+let g=cv.getContext('2d');
+const SIZE=720, MID=360, HALF=92, BOX_IN=MID-HALF, BOX_OUT=MID+HALF, LINE=BOX_IN-34;
+const APPS=['N','E','S','W'];
+const NAMES={N:'North',E:'East',S:'South',W:'West'};
+const KINDS={
+  rickshaw:{len:36,w:22,v:48,acc:60,weight:.27,push:false},
+  cng:     {len:34,w:22,v:84,acc:100,weight:.23,push:false},
+  car:     {len:44,w:25,v:104,acc:110,weight:.22,push:false},
+  pushcart:{len:54,w:24,v:36,acc:30,weight:.05,push:false},
+  bike:    {len:26,w:12,v:128,acc:170,weight:.13,push:true},
+  bus:     {len:84,w:31,v:72,acc:55,weight:.10,push:true},
+  ambulance:{len:52,w:27,v:112,acc:120,weight:0,push:false}
+};
+const SHOUTS=['Oi mama!','Brake koi?','Side den!','Dekhe chalan!','Ei je bhai!'];
+let cars, signal, score, time, tension, backlog, ai, aiAxis, aiTimer, over=false, paused=false, nextAmb, bubbles, trees, nid=0;
+let best=0, honkWait=0, sirenWait=0, msgTimer=0;
+const LEVELS={easy:{base:.45,ramp:.0065,stress:.65},normal:{base:.6,ramp:.0105,stress:.9},hard:{base:.85,ramp:.016,stress:1.15}};
+let level='normal', vip, nextVip, rain, nextRain, whistleCd, whistleFx;
+const bestKey=()=>level==='normal'?'dtc-best':'dtc-best-'+level;
+function loadBest(){ best=0; try{best=+localStorage.getItem(bestKey())||0}catch(e){} }
+loadBest();
+const closed=a=>!!vip&&vip.a===a&&vip.warn<=0;
+
+function reset(keepMode){
+  vip=null; nextVip=45; rain=0; nextRain=28; whistleCd=0; whistleFx=0; floaters=[]; shake=0;
+  cars=[]; bubbles=[]; signal={N:false,E:false,S:false,W:false};
+  score=0; time=0; tension=0; backlog={N:0,E:0,S:0,W:0};
+  aiAxis=null; aiTimer=0; nextAmb=22; over=false; paused=false;
+  if(!keepMode) ai=true;
+  $('over').classList.remove('show'); $('pause').textContent='Pause';
+  for(const a of APPS){ spawn(a); cars[cars.length-1].s=60+Math.random()*160; }
+  say(ai?'The AI officer is on duty. Watch, or take over.':'You are on duty. Choose who goes.');
+  ui();
+}
+function say(t){ $('msg').textContent=t; msgTimer=6; }
+
+function pickKind(){
+  let r=Math.random();
+  for(const [k,v] of Object.entries(KINDS)){ if((r-=v.weight)<=0) return k; }
+  return 'car';
+}
+function laneFor(kind){
+  if(kind==='rickshaw'||kind==='pushcart') return 1;
+  if(kind==='bus'||kind==='ambulance') return 0;
+  return Math.random()<.5?0:1;
+}
+function lastIn(a,lane){ let m=null; for(const c of cars) if(c.a===a&&c.lane===lane&&(!m||c.s<m.s)) m=c; return m; }
+function spawn(a,kind){
+  kind=kind||pickKind();
+  let lane=laneFor(kind);
+  const free=l=>{const m=lastIn(a,l);return !m||m.s-m.len>10};
+  if(!free(lane)){ if(kind!=='rickshaw'&&kind!=='pushcart'&&free(1-lane)) lane=1-lane; else return false; }
+  const k=KINDS[kind];
+  cars.push({id:++nid,a,lane,kind,len:k.len,w:k.w,vmax:k.v*(.9+Math.random()*.2),acc:k.acc,push:k.push,s:0,v:k.v*.5,wait:0,argue:0,met:new Set(),age:0,
+    tint:['#e8e8ec','#c0392b','#2d6cdf','#8e8e99','#f1c40f','#16a085'][Math.random()*6|0]});
+  return true;
+}
+function rect(c){
+  const off=c.lane===0?34:72, a=c.s-c.len, w=c.w;
+  if(c.a==='W') return {x:a,y:MID-off-w/2,w:c.len,h:w};
+  if(c.a==='E') return {x:SIZE-c.s,y:MID+off-w/2,w:c.len,h:w};
+  if(c.a==='S') return {x:MID-off-w/2,y:SIZE-c.s,w,h:c.len};
+  return {x:MID+off-w/2,y:a,w,h:c.len};
+}
+const axis=a=>(a==='N'||a==='S')?'NS':'EW';
+const inBox=c=>c.s>BOX_IN&&c.s-c.len<BOX_OUT;
+const crossInBox=ax=>cars.some(c=>axis(c.a)!==ax&&inBox(c));
+
+function step(dt){
+  if(over||paused) return;
+  time+=dt;
+  const L=LEVELS[level], rate=Math.min(4,L.base+time*L.ramp);
+  runEvents(dt);
+  const slow=rain>0?.72:1;
+  for(const a of APPS){
+    if(Math.random()<rate/4*dt) backlog[a]++;
+    if(backlog[a]>0&&spawn(a)) backlog[a]--;
+  }
+  if(time>nextAmb){
+    const a=APPS[Math.random()*4|0];
+    if(spawn(a,'ambulance')){ sirenWait=0; say('Ambulance coming from the '+NAMES[a]+'!'); nextAmb=time+28+Math.random()*18; }
+  }
+  if(ai) runAI(dt);
+
+  const lanes={};
+  for(const c of cars) (lanes[c.a+c.lane]=lanes[c.a+c.lane]||[]).push(c);
+  for(const list of Object.values(lanes)){
+    list.sort((p,q)=>q.s-p.s);
+    let lead=null;
+    for(const c of list){
+      c.age+=dt;
+      if(c.argue>0){ c.argue-=dt; c.v=0; lead=c; continue; }
+      let limit=Infinity;
+      if(lead) limit=lead.s-lead.len-9;
+      if(c.s<=LINE+.01){
+        const may=signal[c.a]&&(!closed(c.a)||c.kind==='ambulance')&&(c.push||!crossInBox(axis(c.a)));
+        if(!may) limit=Math.min(limit,LINE);
+      }
+      c.v=Math.min(c.vmax*slow,c.v+c.acc*slow*dt);
+      let ns=c.s+c.v*dt;
+      if(ns>=limit){ ns=Math.max(c.s,limit); c.v=lead&&limit<LINE?lead.v:0; }
+      if(ns-c.s<4*dt){ if(!closed(c.a)) c.wait+=dt; } else c.wait=Math.max(0,c.wait-dt*2);
+      c.s=ns; lead=c;
+    }
+  }
+  const boxed=cars.filter(inBox);
+  for(let i=0;i<boxed.length;i++) for(let j=i+1;j<boxed.length;j++){
+    const p=boxed[i], q=boxed[j];
+    if(axis(p.a)===axis(q.a)||p.met.has(q.id)) continue;
+    const A=rect(p), B=rect(q);
+    if(A.x<B.x+B.w&&B.x<A.x+A.w&&A.y<B.y+B.h&&B.y<A.y+A.h){
+      p.met.add(q.id); q.met.add(p.id);
+      const row=rain>0?3.4:2.6;
+      p.argue=Math.max(p.argue,row); q.argue=Math.max(q.argue,row);
+      tension+=7;
+      bubbles.push({x:(A.x+A.w/2+B.x+B.w/2)/2,y:(A.y+A.h/2+B.y+B.h/2)/2,t:2.2,text:SHOUTS[Math.random()*SHOUTS.length|0]});
+      Sound.play('argue'); shake=.35; say('Two vehicles met in the middle. Now they are arguing.');
+    }
+  }
+  cars=cars.filter(c=>{
+    if(c.s-c.len<SIZE) return true;
+    score++; tension-=.35;
+    if(c.kind==='ambulance'){
+      if(c.age<17){ score+=5; tension-=12; Sound.play('bonus'); pop(MID,MID-90,'+5 Ambulance!','#4ade80'); say('Ambulance through quickly. +5'); }
+      else say('The ambulance got through, but late.');
+    }
+    return false;
+  });
+
+  let push=0;
+  for(const c of cars){
+    if(c.kind==='ambulance'&&c.wait>2) push+=2.5;
+    else if(c.wait>13) push+=.2;
+  }
+  for(const a of APPS) push+=Math.min(backlog[a],12)*.22*(closed(a)?.4:1);
+  tension=Math.max(0,Math.min(100,tension+(push*L.stress-1.3)*dt));
+  honkWait-=dt;
+  if(honkWait<=0&&cars.length){ Sound.play(HORNS[cars[Math.random()*cars.length|0].kind]); honkWait=Math.max(.35,2.4-tension/45)+Math.random()*1.2; }
+  sirenWait-=dt;
+  if(sirenWait<=0&&cars.some(c=>c.kind==='ambulance')){ Sound.play('siren'); sirenWait=1.3; }
+  bubbles=bubbles.filter(b=>(b.t-=dt)>0);
+  if(msgTimer>0&&(msgTimer-=dt)<=0) $('msg').textContent=ai?'AI officer on duty.':'You are on duty.';
+  if(tension>=100) end();
+}
+
+function runEvents(dt){
+  whistleCd=Math.max(0,whistleCd-dt); whistleFx=Math.max(0,whistleFx-dt);
+  if(!vip&&time>nextVip){
+    vip={a:APPS[Math.random()*4|0],warn:5,left:12};
+    Sound.play('vip'); say('VIP movement soon! The '+NAMES[vip.a]+' road will close.');
+  } else if(vip){
+    if(vip.warn>0){ vip.warn-=dt; if(vip.warn<=0){ say(NAMES[vip.a]+' road closed for the VIP.'); whistle(true); } }
+    else if((vip.left-=dt)<=0){ say(NAMES[vip.a]+' road is open again.'); vip=null; nextVip=time+30+Math.random()*20; }
+  }
+  if(rain>0){
+    if((rain-=dt)<=0){ rain=0; nextRain=time+30+Math.random()*25; say('The rain has stopped.'); }
+  } else if(time>nextRain){ rain=18+Math.random()*8; Sound.play('thunder'); say('Monsoon rain! Everyone slows down.'); }
+  if(ai&&whistleCd<=0&&cars.some(c=>c.argue>0)) useWhistle();
+}
+function whistle(soft){ whistleFx=.8; Sound.play(soft?'short':'whistle'); }
+function useWhistle(){
+  if(over||paused||whistleCd>0) return;
+  const loud=cars.filter(c=>c.argue>0);
+  if(!loud.length){ say('Nobody is arguing. Save the whistle.'); return; }
+  loud.forEach(c=>c.argue=0);
+  tension=Math.max(0,tension-6); whistleCd=18; whistle();
+  bubbles=[{x:MID,y:MID,t:1.4,text:'PHWEEEP! Cholen!'}];
+  say('The officer broke up the argument.');
+}
+function demand(ax){
+  let d=0;
+  for(const c of cars) if(axis(c.a)===ax&&c.s<=LINE+.01&&(!closed(c.a)||c.kind==='ambulance')) d+=1+c.wait*.18+(c.kind==='ambulance'?60:0);
+  for(const a of APPS) if(axis(a)===ax&&!closed(a)) d+=backlog[a]*1.2;
+  return d;
+}
+function setSignals(ax){ for(const a of APPS) signal[a]=ax!==null&&axis(a)===ax; paintPad(); }
+function runAI(dt){
+  aiTimer+=dt;
+  if(aiAxis===null){
+    const next=demand('NS')>=demand('EW')?'NS':'EW';
+    if(!cars.some(inBox)){ aiAxis=next; aiTimer=0; setSignals(next); }
+    return;
+  }
+  const other=aiAxis==='NS'?'EW':'NS';
+  const amb=cars.find(c=>c.kind==='ambulance'&&c.s<=LINE+.01);
+  const urgent=amb&&axis(amb.a)!==aiAxis&&aiTimer>1.5;
+  const tired=aiTimer>6&&demand(other)>demand(aiAxis)*.8;
+  if(urgent||tired||aiTimer>14){ aiAxis=null; aiTimer=0; setSignals(null); }
+}
+
+function toggleMode(){ ai=!ai; reset(true); }
+function manual(){ if(ai){ ai=false; reset(true); } }
+function flip(a){ if(over) return; manual(); signal[a]=!signal[a]; Sound.play('click'); paintPad(); }
+function pair(ax){ if(over) return; manual(); setSignals(ax); Sound.play('click'); }
+function ui(){
+  $('take').textContent=ai?'Take over from the AI':'Hand back to the AI';
+  $('best').textContent=best; paintPad();
+  document.querySelectorAll('[data-l]').forEach(b=>{
+    const on=b.dataset.l===level; b.className=on?'sel':''; b.setAttribute('aria-pressed',on);
+  });
+}
+function setLevel(l){ level=l; loadBest(); reset(true); }
+function paintPad(){
+  document.querySelectorAll('[data-a]').forEach(b=>{
+    const on=signal[b.dataset.a];
+    b.className=on?'go':'st'; b.setAttribute('aria-pressed',on);
+  });
+}
+function end(){
+  over=true; Sound.play('jam');
+  const record=!ai&&score>best;
+  if(record){ best=score; try{localStorage.setItem(bestKey(),best)}catch(e){} }
+  $('final').textContent=(ai?'The AI officer':'You')+' moved '+score+' vehicles in '+clock(time)+'.'+(record?' New best!':'');
+  $('over').classList.add('show'); ui();
+  if(ai) setTimeout(()=>{ if(over&&ai) reset(true); },5000);
+}
+const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+
+function box(x,y,w,h,r,fill){ g.fillStyle=fill; g.beginPath(); g.roundRect(x,y,w,h,r); g.fill(); }
+function dot(x,y,r,fill){ g.fillStyle=fill; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); }
+function signals(){
+  const bars={N:[MID+4,BOX_IN-32,HALF-4,6],S:[BOX_IN,BOX_OUT+26,HALF-4,6],W:[BOX_IN-32,BOX_IN,6,HALF-4],E:[BOX_OUT+26,MID+4,6,HALF-4]};
+  const lamps={N:[BOX_OUT+32,BOX_IN-32],S:[BOX_IN-32,BOX_OUT+32],W:[BOX_IN-32,BOX_IN-32],E:[BOX_OUT+32,BOX_OUT+32]};
+  g.font='700 13px "Space Mono",monospace'; g.textAlign='center'; g.textBaseline='middle';
+  for(const a of APPS){
+    const col=signal[a]?'#4ade80':'#ff6b6b';
+    g.fillStyle=col; g.fillRect(...bars[a]);
+    const [x,y]=lamps[a];
+    dot(x,y,19,'#0b0e11'); dot(x,y,15,col);
+    g.fillStyle='#0b0e11'; g.fillText(a,x,y+1);
+    if(backlog[a]>0){
+      const p={N:[MID+53,16],S:[MID-53,SIZE-16],W:[22,MID-53],E:[SIZE-22,MID+53]}[a];
+      box(p[0]-20,p[1]-11,40,22,11,'#ff6b6b'); g.fillStyle='#fff'; g.fillText('+'+backlog[a],p[0],p[1]+1);
+    }
+  }
+}
+function vehicle(c){
+  const r=rect(c);
+  g.save();
+  g.translate(r.x+r.w/2,r.y+r.h/2);
+  g.rotate({W:0,E:Math.PI,S:-Math.PI/2,N:Math.PI/2}[c.a]);
+  const L=c.len, W=c.w, x=-L/2, y=-W/2;
+  box(x+2,y+3,L,W,5,'rgba(0,0,0,.3)');
+  if(c.kind==='rickshaw'){
+    g.fillStyle='#111'; g.fillRect(x+3,y-1,13,3); g.fillRect(x+3,y+W-2,13,3); g.fillRect(L/2-9,-2,9,3);
+    box(x,y+1,20,W-2,8,['#e63973','#1fa37a','#f08a24'][c.id%3]); box(x+5,y+5,9,W-10,3,'#fde68a');
+    g.strokeStyle='#c9d3d6'; g.lineWidth=2; g.beginPath(); g.moveTo(x+20,0); g.lineTo(L/2-5,0); g.stroke();
+    dot(L/2-13,0,6,'#8d5a3b'); dot(L/2-13,0,3.5,'#2b1d14');
+  } else if(c.kind==='cng'){
+    box(x,y,L,W,9,'#1f8a4c'); box(x+6,y+4,17,W-8,4,'#0f5a30'); box(L/2-9,y+5,5,W-10,2,'#bfe3ff');
+  } else if(c.kind==='pushcart'){
+    g.fillStyle='#111'; g.fillRect(L/2-26,y-2,18,4); g.fillRect(L/2-26,y+W-2,18,4);
+    box(x+16,y+1,L-16,W-2,2,'#9a6b3f'); box(x+20,y+4,15,W-8,5,'#d9c39a'); box(x+37,y+4,13,W-8,5,'#c2a878');
+    g.strokeStyle='#6b4a2b'; g.lineWidth=2; g.beginPath(); g.moveTo(x+6,y+5); g.lineTo(x+16,y+5); g.moveTo(x+6,y+W-5); g.lineTo(x+16,y+W-5); g.stroke();
+    dot(x+6,0,7,'#e8893c'); dot(x+7,0,4,'#2b1d14');
+  } else if(c.kind==='bike'){
+    g.fillStyle='#111'; g.fillRect(x,-2,L,4); box(x+7,y+1,10,W-2,4,c.tint); dot(2,0,5,'#e8e8ec');
+  } else if(c.kind==='bus'){
+    box(x,y,L,W,6,c.id%2?'#c0392b':'#2e6da4'); box(x+6,y+5,L-18,W-10,3,'rgba(255,255,255,.22)');
+    g.fillStyle='rgba(0,0,0,.35)'; for(let i=0;i<5;i++) g.fillRect(x+10+i*13,y+5,2,W-10);
+    box(L/2-8,y+3,5,W-6,2,'#bfe3ff');
+  } else if(c.kind==='ambulance'){
+    box(x,y,L,W,6,'#f7f9fb'); g.fillStyle='#e11d48'; g.fillRect(-9,-3,16,6); g.fillRect(-4,-8,6,16);
+    dot(L/2-9,y+5,4,Math.floor(time*6)%2?'#ff3030':'#3b82f6'); dot(L/2-9,y+W-5,4,Math.floor(time*6)%2?'#3b82f6':'#ff3030');
+  } else {
+    box(x,y,L,W,8,c.tint); box(x+11,y+4,19,W-8,4,'rgba(10,20,30,.55)');
+  }
+  g.restore();
+  if(c.wait>13&&c.argue<=0){ g.fillStyle='#ff6b6b'; g.font='700 18px "Space Grotesk",sans-serif'; g.textAlign='center'; g.fillText('!',r.x+r.w/2,r.y-5); }
+}
+function barricade(){
+  if(!vip) return;
+  const spot={N:[MID,BOX_IN-48,HALF,12],S:[BOX_IN,BOX_OUT+36,HALF,12],W:[BOX_IN-48,BOX_IN,12,HALF],E:[BOX_OUT+36,MID,12,HALF]}[vip.a];
+  const [x,y,w,h]=spot;
+  if(vip.warn>0&&Math.floor(time*4)%2) return;
+  for(let i=0;i<6;i++){
+    g.fillStyle=i%2?'#fff':'#f97316';
+    if(w>h) g.fillRect(x+i*w/6,y,w/6,h); else g.fillRect(x,y+i*h/6,w,h/6);
+  }
+  box(x+w/2-18,y+h/2-10,36,20,4,'#0b0e11');
+  g.fillStyle='#fde68a'; g.font='700 13px "Space Mono",monospace'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('VIP',x+w/2,y+h/2+1);
+}
+function weather(){
+  if(rain<=0) return;
+  g.fillStyle='rgba(30,60,100,.22)'; g.fillRect(0,0,SIZE,SIZE);
+  g.fillStyle='rgba(150,200,255,.16)';
+  for(const [x,y,w,h] of [[310,150,34,13],[420,560,40,15],[130,402,30,11],[590,318,44,14],[382,398,26,10]]){ g.beginPath(); g.ellipse(x,y,w,h,0,0,7); g.fill(); }
+  g.strokeStyle='rgba(190,220,255,.5)'; g.lineWidth=1.5; g.beginPath();
+  for(let i=0;i<150;i++){
+    const x=(i*97.3+time*120)%SIZE, y=(i*53.9+time*(620+i%5*60))%SIZE;
+    g.moveTo(x,y); g.lineTo(x-4,y-15);
+  }
+  g.stroke();
+}
+function notices(){
+  const list=[];
+  if(vip) list.push(vip.warn>0?'VIP IN '+Math.ceil(vip.warn)+'s: '+NAMES[vip.a].toUpperCase():'VIP: '+NAMES[vip.a].toUpperCase()+' CLOSED '+Math.ceil(vip.left)+'s');
+  if(rain>0) list.push('MONSOON RAIN');
+  g.font='700 13px "Space Mono",monospace'; g.textAlign='right'; g.textBaseline='middle';
+  list.forEach((t,i)=>{
+    const w=g.measureText(t).width+22, y=46+i*32;
+    box(SIZE-12-w,y,w,26,13,'rgba(11,14,17,.9)'); g.fillStyle='#fde68a'; g.fillText(t,SIZE-23,y+14);
+  });
+}
+function draw(){
+  g.save();
+  if(shake>0) g.translate((Math.random()-.5)*shake*16,(Math.random()-.5)*shake*16);
+  scenery();
+  exhaust(); cars.forEach(vehicle);
+  barricade(); nightLight(); signals(); officer(); birds(); weather();
+  g.restore();
+  notices();
+  g.font='700 14px "Space Grotesk",sans-serif'; g.textAlign='center'; g.textBaseline='middle';
+  for(const b of bubbles){
+    const w=g.measureText(b.text).width+18;
+    const lift=Math.abs(b.x-MID)<90&&Math.abs(b.y-MID)<60?62:0;
+    box(b.x-w/2,b.y-42-lift,w,26,13,'#fde68a'); g.fillStyle='#1a1a1a'; g.fillText(b.text,b.x,b.y-28-lift);
+  }
+  drawFloaters();
+  g.font='700 14px "Space Grotesk",sans-serif'; g.textBaseline='middle';
+  box(12,12,ai?112:78,28,14,'rgba(11,14,17,.85)');
+  g.fillStyle=ai?'#5aa9ff':'#4ade80'; g.textAlign='left'; g.fillText(ai?'AI ON DUTY':'YOU',26,27);
+}
+function hud(){
+  $('score').textContent=score; $('time').textContent=clock(time);
+  const t=$('tension'); t.style.width=tension+'%';
+  t.style.background=tension<45?'#4ade80':tension<75?'#fde68a':'#ff6b6b';
+  const w=$('whistle'); w.disabled=ai||over||whistleCd>0;
+  w.textContent=ai?'Police whistle (take over first)':whistleCd>0?'Whistle ready in '+Math.ceil(whistleCd)+'s':'Police whistle (W)';
+}
+
+$('take').onclick=toggleMode;
+$('again').onclick=()=>reset(true);
+$('stopall').onclick=()=>pair(null);
+$('ns').onclick=()=>pair('NS');
+$('ew').onclick=()=>pair('EW');
+$('pause').onclick=()=>{ paused=!paused; $('pause').textContent=paused?'Resume':'Pause'; };
+const soundLabels=()=>{ $('sfx').textContent='Effects: '+(Sound.sfxOn?'on':'off'); $('music').textContent='Music: '+(Sound.musicOn?'on':'off'); };
+$('sfx').onclick=()=>{ Sound.toggleSfx(); soundLabels(); Sound.play('bell'); };
+$('music').onclick=()=>{ Sound.toggleMusic(); soundLabels(); };
+soundLabels();
+$('share').onclick=async()=>{
+  const text='I moved '+score+' vehicles through a Dhaka junction on '+level+' before the total jam. Can you beat it?';
+  try{ await navigator.clipboard.writeText(text); $('share').textContent='Copied!'; }catch(e){ $('share').textContent=text; }
+  setTimeout(()=>$('share').textContent='Copy my score',3000);
+};
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>flip(b.dataset.a));
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>setLevel(b.dataset.l));
+$('whistle').onclick=useWhistle;
+cv.addEventListener('pointerdown',e=>{
+  const r=cv.getBoundingClientRect();
+  const x=(e.clientX-r.left)/r.width*SIZE-MID, y=(e.clientY-r.top)/r.height*SIZE-MID;
+  if(Math.max(Math.abs(x),Math.abs(y))<HALF) return;
+  flip(Math.abs(x)>Math.abs(y)?(x>0?'E':'W'):(y>0?'S':'N'));
+});
+addEventListener('keydown',e=>{
+  const k={ArrowUp:'N',ArrowRight:'E',ArrowDown:'S',ArrowLeft:'W'}[e.key];
+  if(k){ e.preventDefault(); flip(k); }
+  else if(e.code==='KeyW'&&!ai){ useWhistle(); }
+  else if(e.code==='Space'&&e.target.tagName!=='BUTTON'){ e.preventDefault(); pair(null); }
+});
+
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now;
+  step(dt); effects(paused?0:dt); draw(); portrait(); hud();
+  Sound.ambience(cars.length,rain>0,!paused&&!over);
+  requestAnimationFrame(loop);
+}
+reset();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

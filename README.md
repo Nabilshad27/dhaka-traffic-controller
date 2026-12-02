@@ -1,2 +1,34 @@
-# dhaka-traffic-controller
-A browser game about running a busy Dhaka junction
+# Dhaka Traffic Controller
+
+A browser game about running one very busy Dhaka junction. An AI officer plays when the page opens, and you can take over at any time.
+
+## Features
+
+- Rickshaws, CNGs, cars, bikes, buses, pushcarts and ambulances, driving on the left
+- A traffic police officer with a whistle that breaks up arguments
+- VIP road closures and monsoon rain
+- Easy, Normal and Hard levels, each with its own best score
+- Sound effects and background music generated in the browser
+- Evening lighting, shopfronts with Bangla signs and pedestrians
+
+## How to play
+
+| Control | Action |
+|---|---|
+| Tap a road, or arrow keys | Switch that road's signal |
+| Space | Stop all roads |
+| W | Police whistle |
+
+Let crossing traffic clear the middle before switching. If city tension fills up, the junction jams.
+
+## Run it
+
+No build step and no dependencies. Open `index.html` in a browser, or serve the folder with any static server.
+
+## Files
+
+- `index.html`: layout, game rules and the AI officer
+- `art.js`: scenery, officer, lighting and effects
+- `audio.js`: sound effects and music
+
+The game idea was inspired by self-playing browser games such as [Cinderwatch](https://github.com/kevintngo/cinderwatch). The code here was written from scratch.
