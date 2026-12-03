@@ -185,8 +185,9 @@ function signText(c,text,x,y,room=94){
   set(); while(size>12&&c.measureText(text).width>room){ size--; set(); }
   const w=c.measureText(text).width;
   c.textAlign='center'; c.textBaseline='middle';
-  if(w<=room){ c.fillText(text,x,y); return; }
-  c.save(); c.translate(x,y); c.scale(room/w,1); c.fillText(text,0,0); c.restore();
+  /* clip to the board, so nothing can ever spill onto the next shop */
+  c.save(); c.beginPath(); c.rect(x-52,y-14,104,28); c.clip();
+  c.fillText(text,x,y,room); c.restore();
 }
 /* The front of block number i, whose top left corner is at x, y. */
 function paintShop(b,x,y,i){

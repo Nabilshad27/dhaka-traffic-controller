@@ -1,6 +1,22 @@
 'use strict';
 /* English or Bangla. Everything the player reads passes through T(), which falls back to the English. */
 let lang=(()=>{ try{ return localStorage.getItem('dtc-lang')==='bn'?'bn':'en'; }catch(e){ return 'en'; } })();
+/* iPhone Safari draws centred Bangla on a canvas as if it were left-aligned, and ignores the
+   width limit. Its measuring is right, though, so for Bangla text: measure, place it by hand, and squeeze it. */
+(()=>{
+  const P=CanvasRenderingContext2D.prototype, fill=P.fillText, stroke=P.strokeText, BANGLA=/[ঀ-৿]/;
+  const fix=draw=>function(text,x,y,most){
+    text=String(text);
+    if(!BANGLA.test(text)) return most===undefined?draw.call(this,text,x,y):draw.call(this,text,x,y,most);
+    const align=this.textAlign, w=this.measureText(text).width;
+    const squeeze=most!==undefined&&w>most?most/w:1, drawn=w*squeeze;
+    const rtl=this.direction==='rtl', end=align==='end'?!rtl:align==='start'?rtl:align==='right';
+    const left=align==='center'?x-drawn/2:end?x-drawn:x;
+    this.save(); this.textAlign='left'; this.direction='ltr'; this.translate(left,y); this.scale(squeeze,1);
+    draw.call(this,text,0,0); this.restore();
+  };
+  P.fillText=fix(fill); P.strokeText=fix(stroke);
+})();
 const bnNum=s=>String(s).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
 function T(text,vars){
   let out=lang==='bn'&&BN[text]!==undefined?BN[text]:text;
