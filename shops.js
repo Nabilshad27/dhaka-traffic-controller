@@ -177,14 +177,24 @@ const SHOPS={
 /* Four blocks in each corner, read left to right: top left, top right, bottom left, bottom right. */
 const STREET=['tea','pharmacy','fruit','biryani', 'mobile','tailor','bus','sweets', 'salon','books','grocery','bank', 'fuchka','flowers','electronics','hardware'];
 
+/* A shop name that always fits its signboard. Some phone browsers ignore fillText's width limit,
+   so measure it here: pick a smaller size, then squeeze sideways if even that is too wide. */
+function signText(c,text,x,y,room=94){
+  let size=17;
+  const set=()=>c.font='800 '+size+'px "Baloo Da 2","Nirmala UI",sans-serif';
+  set(); while(size>12&&c.measureText(text).width>room){ size--; set(); }
+  const w=c.measureText(text).width;
+  c.textAlign='center'; c.textBaseline='middle';
+  if(w<=room){ c.fillText(text,x,y); return; }
+  c.save(); c.translate(x,y); c.scale(room/w,1); c.fillText(text,0,0); c.restore();
+}
 /* The front of block number i, whose top left corner is at x, y. */
 function paintShop(b,x,y,i){
   const p=shopBrush(b), shop=SHOPS[STREET[i]];
   b.save(); b.translate(x,y);
   /* signboard */
   p.rr(3,39,108,30,5,'#fdf6e3'); p.rr(5,41,104,26,3,shop.col);
-  b.fillStyle='#fff'; b.font='800 17px "Baloo Da 2","Nirmala UI",sans-serif'; b.textAlign='center'; b.textBaseline='middle';
-  b.fillText(shop.name,57,55,98);
+  b.fillStyle='#fff'; signText(b,shop.name,57,55);
   for(let q=0;q<=96;q+=8) p.circ(9+q,40,1.2,'#fbbf24');
   /* open front: a warm back wall and the pavement */
   p.rr(5,68,104,36,1,'#6b4f3a'); p.rr(5,68,104,16,0,'rgba(0,0,0,.28)');
@@ -301,7 +311,6 @@ function shopNeon(){
   const n=nightLevel();
   if(n<.05) return;
   g.save();
-  g.font='800 17px "Baloo Da 2","Nirmala UI",sans-serif'; g.textAlign='center'; g.textBaseline='middle';
   STREET.forEach((key,i)=>{
     if(shutters[i]>.5) return;
     /* the hardware shop's tube light has seen better days */
@@ -311,7 +320,7 @@ function shopNeon(){
     g.globalCompositeOperation='source-over'; g.globalAlpha=n;
     g.shadowColor='rgb('+rgb+')'; g.shadowBlur=10;
     g.strokeStyle='rgb('+rgb+')'; g.lineWidth=2.4; g.beginPath(); g.roundRect(x+4,y+40,106,28,5); g.stroke();
-    g.fillStyle='#fff'; g.fillText(SHOPS[key].name,x+57,y+55,98);
+    g.fillStyle='#fff'; signText(g,SHOPS[key].name,x+57,y+55);
     g.shadowBlur=0; g.globalAlpha=1;
   });
   g.restore();
