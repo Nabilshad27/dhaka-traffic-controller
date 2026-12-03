@@ -204,18 +204,9 @@ aside #take{font-size:23px}
 #place{font-weight:800;font-size:17px;color:#fde047}
 #place:empty{display:none}
 .over{justify-content:safe center;overflow:auto}
-#junctions{background:#1d4ed8;border-color:#93c5fd}
 #practice{background:#4d7c0f;border-color:#c6ff4d}
-#closeboard,#closejunc{width:100%;margin-top:16px;font-size:20px;padding:13px;background:#c6ff4d;color:#17240a;border-color:#c6ff4d}
-#junclist{display:flex;flex-direction:column;gap:9px;margin-top:12px}
-#junclist button{text-align:left;border-width:2px;border-radius:14px;padding:11px 14px;font-size:19px;font-weight:800}
-#junclist button.sel{background:#233017}
-#junclist button:disabled{opacity:.55;cursor:default}
-#junclist em{display:block;font-style:normal;font-size:13px;color:#fde047;margin-top:4px}
-.tabs.places{margin-top:12px}
-.tabs.places button{font-size:13px;padding:8px 4px}
-.tabs.places+.tabs{margin-top:6px}
-.tabs button:disabled{opacity:.4;cursor:default}
+.extras #help{grid-column:1/-1}
+#closeboard{width:100%;margin-top:16px;font-size:20px;padding:13px;background:#c6ff4d;color:#17240a;border-color:#c6ff4d}
 #coach{border-color:#fde047;padding:9px 14px 11px}
 #lstep{font-weight:800;font-size:12px;color:#99f6e4;text-transform:uppercase;letter-spacing:.07em}
 #coach b{color:#fde047}
@@ -258,7 +249,7 @@ aside #take{font-size:23px}
 </head>
 <body>
 <div class="app">
-  <header><h1>Dhaka <em>Traffic</em> Controller</h1><span class="tag">One junction. Everyone is in a hurry.</span></header>
+  <header><h1>Dhaka <em>Traffic</em> Controller</h1><span class="tag">Mohakhali junction. Everyone is in a hurry.</span></header>
   <div class="stage">
     <canvas id="c" width="720" height="720" aria-label="A four-way road junction with moving traffic"></canvas>
     <div class="over" id="over">
@@ -291,7 +282,7 @@ aside #take{font-size:23px}
     <div class="card"><span class="label">City tension</span><div class="bar"><i id="tension"></i></div></div>
     <div class="card levelcard"><span class="label">Difficulty (starts a new shift)</span>
       <div class="levels"><button data-l="easy">Easy</button><button data-l="normal">Normal</button><button data-l="hard">Hard</button></div>    </div>
-    <div class="extras"><button id="daily">Daily challenge</button><button id="badges">Badges</button><button id="junctions">Junctions</button><button id="leaders">Leaderboard</button><button id="practice">Practice</button><button id="help">How to play</button></div>
+    <div class="extras"><button id="daily">Daily challenge</button><button id="badges">Badges</button><button id="leaders">Leaderboard</button><button id="practice">Practice</button><button id="help">How to play</button></div>
   </aside>
   <aside class="right">
     <div class="card">
@@ -345,19 +336,11 @@ aside #take{font-size:23px}
     <button id="closebadges">Back to the road</button>
   </div>
 </div>
-<div class="intro" id="juncbox" role="dialog" aria-modal="true" aria-labelledby="juncTitle">
-  <div class="sheet">
-    <h3 id="juncTitle">Junctions</h3>
-    <p>Each crossing has its own traffic. Score well to open the next one. Switching starts a new shift.</p>
-    <div id="junclist"></div>
-    <button id="closejunc">Back to the road</button>
-  </div>
-</div>
 <div class="intro" id="boardbox" role="dialog" aria-modal="true" aria-labelledby="boardTitle">
   <div class="sheet">
     <h3 id="boardTitle">Leaderboard</h3>
     <p id="boardnote"></p>
-    <div class="tabs places" id="places"></div>
+
     <div class="tabs"><button data-board="easy">Easy</button><button data-board="normal">Normal</button><button data-board="hard">Hard</button><button data-board="daily">Today</button></div>
     <table class="board"><thead><tr><th>#</th><th>Name</th><th>Score</th><th>Time</th><th>Date</th></tr></thead><tbody id="boardrows"></tbody></table>
     <button id="closeboard">Back to the road</button>
@@ -373,7 +356,7 @@ aside #take{font-size:23px}
 <script src="chaos.js"></script>
 <script src="modes.js"></script>
 <script src="rewards.js"></script>
-<script src="junctions.js"></script>
+
 <script src="tutorial.js"></script>
 <script>
 'use strict';
@@ -406,16 +389,16 @@ const LEVELS={easy:{base:.33,ramp:.0034,stress:.44},normal:{base:.43,ramp:.0053,
 const warmup=()=>Math.min(1,.5+time/360);
 let level='normal', vip, nextVip, rain, nextRain, whistleCd, whistleFx;
 const WHISTLE_WAIT=8; /* seconds to get your breath back */
-const bestKey=()=>daily?'dtc-daily-'+today():(level==='normal'?'dtc-best':'dtc-best-'+level)+placeSuffix(here().id);
+const bestKey=()=>daily?'dtc-daily-'+today():level==='normal'?'dtc-best':'dtc-best-'+level;
 function loadBest(){ best=0; try{best=+localStorage.getItem(bestKey())||0}catch(e){} }
 const closed=a=>!!vip&&vip.a===a&&vip.warn<=0;
 
-let queue, ambulanceDue, fireDue, nextFire;
+let queue, ambulanceDue, fireDue, nextFire, restartTimer;
 function reset(keepMode){
-  seedRun(); saveLifetime();
+  clearTimeout(restartTimer); seedRun(); saveLifetime();
   tutorial=null; bgCache=null; paintCoach();
-  fireDue=null; nextFire=75*here().fireEvery;
-  vip=null; nextVip=60*here().vipEvery; rain=0; nextRain=40; whistleCd=0; whistleFx=0; floaters=[]; shake=0;
+  fireDue=null; nextFire=75;
+  vip=null; nextVip=60; rain=0; nextRain=40; whistleCd=0; whistleFx=0; floaters=[]; shake=0;
   cars=[]; bubbles=[]; signal={N:false,E:false,S:false,W:false};
   score=0; time=0; tension=0; backlog={N:0,E:0,S:0,W:0}; queue={N:[],E:[],S:[],W:[]};
   aiAxis=null; aiTimer=0; nextAmb=22; ambulanceDue=null; over=false; paused=false; nid=0;
@@ -430,8 +413,8 @@ function reset(keepMode){
 function say(t){ $('msg').textContent=t; msgTimer=6; }
 
 function pickKind(roll){
-  const extra=phaseAt(time).extra||{}, local=here().extra;
-  const weights=Object.entries(KINDS).map(([k,v])=>[k,v.weight+(extra[k]||0)+(local[k]||0)]);
+  const extra=phaseAt(time).extra||{};
+  const weights=Object.entries(KINDS).map(([k,v])=>[k,v.weight+(extra[k]||0)]);
   let r=roll*weights.reduce((sum,w)=>sum+w[1],0);
   for(const [k,w] of weights){ if((r-=w)<=0) return k; }
   return 'car';
@@ -443,7 +426,7 @@ function design(kind,rnd=chance.arrive){
   const lane=kind==='rickshaw'||kind==='pushcart'?1:kind==='bus'||kind==='ambulance'||kind==='fire'?0:side<.5?0:1;
   const nimble=kind==='car'||kind==='cng'||kind==='bike'||kind==='rickshaw';
   const turn=nimble&&steer<(lane===1?.26:.15)?(lane===1?'L':'R'):null;
-  return {kind,lane,speed:speed*here().speed,turn,tint:['#e8e8ec','#c0392b','#2d6cdf','#8e8e99','#f1c40f','#16a085'][paint*6|0]};
+  return {kind,lane,speed,turn,tint:['#e8e8ec','#c0392b','#2d6cdf','#8e8e99','#f1c40f','#16a085'][paint*6|0]};
 }
 function lastIn(a,lane){ let m=null; for(const c of cars) if(c.a===a&&c.lane===lane&&(!m||c.s<m.s)) m=c; return m; }
 function spawn(a,plan){
@@ -471,11 +454,11 @@ const crossInBox=ax=>cars.some(c=>axis(c.a)!==ax&&inBox(c));
 function step(dt){
   if(over||paused||introOpen) return;
   time+=dt;
-  const L=LEVELS[level], rate=tutorial?.45:Math.min(4,(L.base+time*L.ramp)*dayTick()*here().rate);
-  runEvents(dt); chaosTick(dt); badgeTick(dt); unlockTick(); tutorialTick(dt);
+  const L=LEVELS[level], rate=tutorial?.45:Math.min(4,(L.base+time*L.ramp)*dayTick());
+  runEvents(dt); chaosTick(dt); badgeTick(dt); tutorialTick(dt);
   const slow=rain>0?.72:1;
   for(const a of APPS){
-    if(chance.arrive()<rate/4*here().share[a]*dt) queue[a].push(design());
+    if(chance.arrive()<rate/4*dt) queue[a].push(design());
     if(queue[a].length&&spawn(a,queue[a][0])) queue[a].shift();
     backlog[a]=queue[a].length;
   }
@@ -486,7 +469,7 @@ function step(dt){
   if(ambulanceDue&&spawn(ambulanceDue.a,ambulanceDue.plan)){ sirenWait=0; say(line('ambulance')+' ('+NAMES[ambulanceDue.a]+')'); ambulanceDue=null; }
   if(time>nextFire){
     sendFire(APPS[chance.fire()*4|0]);
-    nextFire=time+(55+chance.fire()*25)*here().fireEvery;
+    nextFire=time+55+chance.fire()*25;
   }
   if(fireDue&&spawn(fireDue.a,fireDue.plan)){ sirenWait=0; fireDue=null; }
   if(ai) runAI(dt);
@@ -496,14 +479,16 @@ function step(dt){
   for(const list of Object.values(lanes)){
     list.sort((p,q)=>q.s-p.s);
     let lead=null;
-    for(const c of list){
+    /* on a closed road, whoever is ahead of an ambulance or fire engine is let out to make way */
+    const rear=list.reduce((last,c,i)=>emergency(c)&&c.s<=LINE+.01?i:last,-1);
+    for(const [i,c] of list.entries()){
       c.age+=dt;
       if(c.argue>0){ c.argue-=dt; c.v=0; lead=c; continue; }
       let limit=Infinity;
       if(lead) limit=lead.s-lead.len-9;
       if(c.s<=LINE+.01){
         const clear=c.kind==='fire'?crossRed(c.a)&&!crossInBox(axis(c.a)):c.push||!crossInBox(axis(c.a));
-        const may=signal[c.a]&&(!blocked(c.a)||emergency(c))&&clear;
+        const may=signal[c.a]&&(!blocked(c.a)||emergency(c)||i<rear)&&clear;
         if(!may) limit=Math.min(limit,LINE);
       }
       const held=drag(c)*slow;
@@ -511,7 +496,7 @@ function step(dt){
       if(stalled(c,dt)||oncoming(c,dt)) c.v=0;
       let ns=c.s+c.v*dt;
       if(ns>=limit){ ns=Math.max(c.s,limit); c.v=lead&&limit<LINE?lead.v:0; }
-      if(ns-c.s<4*dt){ if(!blocked(c.a)) c.wait+=dt; } else c.wait=Math.max(0,c.wait-dt*2);
+      if(ns-c.s<4*dt){ if(!blocked(c.a)||emergency(c)) c.wait+=dt; } else c.wait=Math.max(0,c.wait-dt*2);
       c.s=ns; lead=c;
     }
   }
@@ -572,7 +557,7 @@ function runEvents(dt){
     announce('VIP movement!',NAMES[vip.a]+' road closes in 5 seconds.','#fde047');
   } else if(vip){
     if(vip.warn>0){ vip.warn-=dt; if(vip.warn<=0){ say(line('vipShut')+' ('+NAMES[vip.a]+')'); whistle(true); } }
-    else if((vip.left-=dt)<=0){ say(line('vipOpen')); vip=null; nextVip=time+(30+chance.vip()*20)*here().vipEvery; }
+    else if((vip.left-=dt)<=0){ say(line('vipOpen')); vip=null; nextVip=time+30+chance.vip()*20; }
   }
   if(rain>0){
     if((rain-=dt)<=0){ rain=0; nextRain=time+30+chance.rain()*25; say(line('dry')); startFlood(); }
@@ -607,20 +592,31 @@ function demand(ax){
   return d;
 }
 function setSignals(ax){ for(const a of APPS) signal[a]=ax!==null&&axis(a)===ax; paintPad(); }
+/* Seconds the AI keeps a green: at least min, then it moves on once the road runs dry (nothing within
+   near of the line), once the other side wants it much more (after tired), or at max whatever happens. */
+const AI={min:2.5,tired:15,ratio:1.2,max:26,near:100};
 function runAI(dt){
   if(call) return;
   aiTimer+=dt;
   if(aiAxis===null){
     const next=demand('NS')>=demand('EW')?'NS':'EW';
-    if(!cars.some(inBox)){ aiAxis=next; aiTimer=0; setSignals(next); }
+    /* only the crossing traffic has to be out of the middle */
+    if(!crossInBox(next)){ aiAxis=next; aiTimer=0; setSignals(next); }
     return;
   }
   const other=aiAxis==='NS'?'EW':'NS';
   const waiting=cars.filter(c=>emergency(c)&&c.s<=LINE+.01);
-  const holding=waiting.some(c=>axis(c.a)===aiAxis);
-  const urgent=!holding&&waiting.length&&aiTimer>1.5;
-  const tired=!holding&&aiTimer>6&&demand(other)>demand(aiAxis)*.8;
-  if(urgent||tired||aiTimer>14){ aiAxis=null; aiTimer=0; setSignals(null); }
+  const mine=waiting.filter(c=>axis(c.a)===aiAxis), theirs=waiting.filter(c=>axis(c.a)!==aiAxis);
+  const fire=c=>c.kind==='fire';
+  /* an emergency on this green is seen through, unless a fire engine waits behind nothing but an ambulance */
+  const holding=mine.length>0&&!(theirs.some(fire)&&!mine.some(fire));
+  const want=demand(other), have=demand(aiAxis);
+  const coming=cars.some(c=>axis(c.a)===aiAxis&&c.s<=LINE+.01&&c.s>LINE-AI.near&&!blocked(c.a));
+  const urgent=!holding&&theirs.length>0&&aiTimer>1.5;
+  const dry=!holding&&aiTimer>AI.min&&!coming&&want>1;
+  const tired=!holding&&aiTimer>AI.tired&&want>have*AI.ratio;
+  const long=aiTimer>(holding?AI.max+8:AI.max)&&want>0;
+  if(urgent||dry||tired||long){ aiAxis=null; aiTimer=0; setSignals(null); }
 }
 
 /* Take the junction from Moti bhai in the middle of his shift. The road stays; your score and time start at zero. */
@@ -641,12 +637,14 @@ function handBack(){
 function toggleMode(){ if(ai) takeOver(); else handBack(); }
 function manual(){ if(ai) takeOver(); }
 const locked=()=>{ if(call){ say('Boro sir er gari age! Lights locked.'); note('Lights locked'); return true; } return false; };
+/* Lights cannot be rearranged while the road is frozen. */
+const frozen=()=>{ if(paused){ say('Pause e ache. Age Resume koren.'); return true; } return false; };
 function flip(a){
-  if(over) return; manual(); if(locked()) return; signal[a]=!signal[a]; Sound.play('click'); paintPad();
+  if(over||frozen()) return; manual(); if(locked()) return; signal[a]=!signal[a]; Sound.play('click'); paintPad();
   if(signal[a]&&crossInBox(axis(a))) say(line('middle'));
 }
 function pair(ax){
-  if(over) return; manual(); if(locked()) return; setSignals(ax); Sound.play('click');
+  if(over||frozen()) return; manual(); if(locked()) return; setSignals(ax); Sound.play('click');
   if(ax===null) say(line('allStop')); else if(crossInBox(ax)) say(line('middle'));
 }
 function ui(){
@@ -677,15 +675,21 @@ function end(){
   if(record){ best=score; try{localStorage.setItem(bestKey(),best)}catch(e){} }
   if(daily) award('daily');
   const place=addToBoard(); saveLifetime();
-  $('place').textContent=place?'#'+place+' on '+(daily?"today's challenge":'the '+here().name+' '+NAMES_LEVEL[level])+' leaderboard':'';
-  if(!ai){ shownBoard=daily?'daily':level; shownPlace=here().id; }
+  $('place').textContent=place?'#'+place+' on '+(daily?"today's challenge":'the '+NAMES_LEVEL[level])+' leaderboard':'';
+  if(!ai) shownBoard=daily?'daily':level;
   choice=null; paintChoice();
   $('final').textContent=(ai?'The AI officer':'You')+' scored '+score+' in '+clock(time-since)+'. Best streak '+bestStreak+'.'+(record?' New best!':'');
   const rank=rankFor(score,level);
   $('rank').textContent=(ai?'AI rank: ':'Apnar rank: ')+rank[1];
   $('quip').textContent=line('jam')+' '+rank[2];
   $('over').classList.add('show'); ui();
-  if(ai) setTimeout(()=>{ if(over&&ai) reset(true); },5000);
+  if(ai) restartTimer=setTimeout(restartAI,5000);
+}
+/* The AI starts again by itself, but not while you are typing a name or reading a sheet. */
+function restartAI(){
+  if(!over||!ai) return;
+  if(introOpen||document.activeElement===$('pname')) restartTimer=setTimeout(restartAI,3000);
+  else reset(true);
 }
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 
@@ -795,7 +799,7 @@ $('sfx').onclick=()=>{ Sound.toggleSfx(); soundLabels(); Sound.play('bell'); };
 $('music').onclick=()=>{ Sound.toggleMusic(); soundLabels(); };
 soundLabels();
 $('share').onclick=async()=>{
-  const text=(ai?'The AI officer':'I')+' scored '+score+' at a Dhaka junction ('+(daily?'daily challenge '+today():level)+') before the total jam. Rank: '+rankFor(score,level)[1]+'. Can you beat it?';
+  const text=(ai?'The AI officer':'I')+' scored '+score+' at Mohakhali junction, Dhaka ('+(daily?'daily challenge '+today():level)+') before the total jam. Rank: '+rankFor(score,level)[1]+'. Can you beat it?';
   try{ await navigator.clipboard.writeText(text); $('share').textContent='Copied!'; }catch(e){ $('share').textContent=text; }
   setTimeout(()=>$('share').textContent='Copy my score',3000);
 };
@@ -819,9 +823,9 @@ function showSheet(id,on){
 }
 $('badges').onclick=()=>{ paintBadges(); showSheet('badgebox',true); };
 $('closebadges').onclick=()=>showSheet('badgebox',false);
-$('leaders').onclick=()=>{ if(!over){ shownBoard=daily?'daily':level; shownPlace=here().id; } paintBoard(); showSheet('boardbox',true); };
-$('junctions').onclick=()=>{ paintJunctions(); showSheet('juncbox',true); };
-$('closejunc').onclick=()=>showSheet('juncbox',false);
+$('leaders').onclick=()=>{ if(!over) shownBoard=daily?'daily':level; paintBoard(); showSheet('boardbox',true); };
+
+
 $('practice').onclick=()=>{ startTutorial(); };
 $('learn').onclick=()=>{ showIntro(false); startTutorial(); };
 $('lskip').onclick=()=>coachButton(true);
@@ -857,7 +861,7 @@ $('watch').onclick=dismissIntro;
 $('help').onclick=()=>openIntro(false);
 addEventListener('keydown',e=>{
   if(introOpen){
-    if(e.key==='Escape'){ const sheet=['badgebox','boardbox','juncbox'].find(id=>$(id).classList.contains('show')); if(sheet) showSheet(sheet,false); else dismissIntro(); }
+    if(e.key==='Escape'){ const sheet=['badgebox','boardbox'].find(id=>$(id).classList.contains('show')); if(sheet) showSheet(sheet,false); else dismissIntro(); }
     return;
   }
   /* typing a name must not play the game; the volume slider only keeps its arrow keys */

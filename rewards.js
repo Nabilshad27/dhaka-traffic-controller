@@ -111,8 +111,8 @@ function paintBadges(){
 
 /* ---------- leaderboard: the ten best shifts on this device, for each level ---------- */
 const BOARD_SIZE=10;
-let boards=readSaved('dtc-board',{}), lastEntry=null, shownBoard='normal', shownPlace='home';
-const boardKey=()=>daily?'daily-'+today():level+placeSuffix(here().id);
+let boards=readSaved('dtc-board',{}), lastEntry=null, shownBoard='normal';
+const boardKey=()=>daily?'daily-'+today():level;
 const playerName=()=>$('pname').value.trim()||'Naam nai';
 /* Returns the place taken (1 is the top), or 0 if the shift did not make the list. */
 function addToBoard(){
@@ -133,14 +133,7 @@ function renameEntry(){
   if(entry){ entry.name=playerName(); writeSaved('dtc-board',boards); }
 }
 function paintBoard(){
-  const key=shownBoard==='daily'?'daily-'+today():shownBoard+placeSuffix(shownPlace), list=boards[key]||[];
-  const places=$('places'); places.textContent=''; places.hidden=shownBoard==='daily';
-  for(const j of JUNCTIONS){
-    const b=document.createElement('button'), on=j.id===shownPlace;
-    b.type='button'; b.textContent=j.name; b.disabled=!unlocked.includes(j.id); b.className=on?'sel':''; b.setAttribute('aria-pressed',on);
-    b.onclick=()=>{ shownPlace=j.id; paintBoard(); };
-    places.appendChild(b);
-  }
+  const key=shownBoard==='daily'?'daily-'+today():shownBoard, list=boards[key]||[];
   document.querySelectorAll('[data-board]').forEach(b=>{
     const on=b.dataset.board===shownBoard; b.className=on?'sel':''; b.setAttribute('aria-pressed',on);
   });

@@ -4,6 +4,15 @@ const RES=Math.min(2,Math.max(1.5,window.devicePixelRatio||1));
 let bgCache=null, treeSprite=null, litSpots=[];
 function seeded(n){ return ()=>(n=(n*16807)%2147483647)/2147483647; }
 
+/* The one junction the whole game is played on, and its name board in the corner of the road. */
+const PLACE={name:'Mohakhali',bn:'মহাখালী'};
+function drawPlace(){
+  const text=PLACE.name+' · '+PLACE.bn;
+  g.font='800 14px "Baloo Da 2","Nirmala UI",sans-serif'; g.textAlign='left'; g.textBaseline='middle';
+  const w=g.measureText(text).width+26;
+  box(12,46,w,26,13,'rgba(11,14,17,.85)'); g.fillStyle='#93c5fd'; g.fillText(text,25,60);
+}
+
 const TREES=[[246,40],[246,132],[474,588],[474,680],[40,474],[132,474],[588,246],[680,246]];
 const POLES=[[260,196],[460,196],[260,524],[460,524],[196,460],[196,260],[524,260],[524,460]];
 
@@ -43,14 +52,12 @@ function paintBackground(){
     [['tarp',14,14],['stairs',66,10],['dish',50,46]]
   ];
   const walls=['#c4725a','#4f8ca3','#d3a84f','#8b6aa0','#5fa07f','#bd6a79','#df9458','#6e86ad'];
-  /* each junction has its own shop signs and paint */
-  const place=here(), colours=['#b91c1c','#7c3aed','#047857','#c2410c','#1d4ed8','#a21caf','#0f766e','#4d7c0f'];
-  const shops=place.shops.map((name,i)=>[name,colours[i]]);
+  const shops=[['চা স্টল','#b91c1c'],['মিষ্টি ঘর','#7c3aed'],['ফার্মেসি','#047857'],['বিরিয়ানি','#c2410c'],['মোবাইল','#1d4ed8'],['দর্জি','#a21caf'],['বাস টার্মিনাল','#0f766e'],['ফলের দোকান','#4d7c0f']];
   let n=0;
   for(const [ox,oy] of [[0,0],[464,0],[0,464],[464,464]]){
     for(let r=0;r<2;r++) for(let k=0;k<2;k++){
       const x=ox+8+k*122, y=oy+8+r*122, w=114, h=114, i=n++;
-      const wall=walls[(i*3+place.paint)%walls.length],[name,col]=shops[(i+(i/8|0)*3)%shops.length];
+      const wall=walls[(i*3)%walls.length],[name,col]=shops[(i+(i/8|0)*3)%shops.length];
       rr(x+7,y+9,w,h,7,'rgba(0,0,0,.38)');
       rr(x,y,w,h,6,wall);
       /* roof with a raised parapet */

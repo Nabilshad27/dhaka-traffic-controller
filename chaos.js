@@ -86,18 +86,25 @@ const EVENTS={
   tea(){
     const refuse=()=>{ whistleCd=Math.max(whistleCd,10); tension=Math.min(100,tension+5); say(line('teaNo')); };
     ask({title:'Cha break?',text:'Moti bhai: "Boss, ek cup cha kheye ashi?"',aiPick:1,fallback:refuse,options:[
-      {label:'Jan, khan',hint:'Calmer city, wild signals',run:()=>{ tea={t:8,flip:0}; tension=Math.max(0,tension-18); say(line('teaYes')); }},
+      {label:'Jan, khan',hint:'Calmer city, wild signals',run:()=>{ if(march){ say(line('motiBusy')); return; } tea={t:8,flip:0}; tension=Math.max(0,tension-18); say(line('teaYes')); }},
       {label:'Duty age',hint:'He sulks, slow whistle',run:refuse}
     ]});
   },
   call(){
-    const a=APPS[chance.chaos()*4|0];
-    const obey=()=>{ call={a,t:6}; for(const x of APPS) signal[x]=x===a; paintPad(); tension=Math.min(100,tension+12); spawn(a,{kind:'car',lane:0,speed:1.1,tint:'#0b0e11',turn:null,boss:true}); say(line('callObey')); };
+    /* Boro sir only calls from a road that is open */
+    const open=APPS.filter(x=>!blocked(x)), a=open[chance.chaos()*open.length|0];
+    const obey=()=>{
+      call={a,t:6}; for(const x of APPS) signal[x]=x===a; paintPad(); tension=Math.min(100,tension+12);
+      /* if his road is full to the edge, his car is next in line */
+      const car={kind:'car',lane:0,speed:1.1,tint:'#0b0e11',turn:null,boss:true};
+      if(!spawn(a,car)) queue[a].unshift(car);
+      say(line('callObey'));
+    };
     const refuse=()=>{
       if(chance.luck()<.55){ score+=15; pop(MID,MID-96,'+15 Shahosh!','#4ade80'); say(line('callBrave')); award('brave'); }
       else { score=Math.max(0,score-20); whistleCd=15; tension=Math.min(100,tension+6); pop(MID,MID-96,'-20 Penalty','#ff6b6b'); say(line('callFined')); }
     };
-    ask({title:'Phone ashche!',text:'"Boro sir er gari age charen!" ('+NAMES[a]+')',aiPick:0,fallback:refuse,options:[
+    ask({title:'Phone ashche!',text:'"Boro sir er gari age charen!" ('+NAMES[a]+')',aiPick:tension<75?1:0,fallback:refuse,options:[
       {label:'Ji sir',hint:'Lights locked, jam grows',run:obey},
       {label:'Line e ashen',hint:'Bonus or penalty',run:refuse}
     ]});
@@ -125,8 +132,9 @@ function askProtest(canTalk){
 const MARCH={out:1.4,shout:1.4,back:1.4};
 function sendMoti(){
   if(!protest||march) return;
-  if(tea){ tea=null; if(!ai) setSignals(null); }
-  march={a:protest.a,t:0,done:false};
+  if(tea){ tea=null; if(!ai&&!call) setSignals(null); }
+  if(choice&&choice.title==='Cha break?'){ choice=null; paintChoice(); }
+  march={a:protest.a,of:protest,t:0,done:false};
   protest.t=Math.max(protest.t,MARCH.out+MARCH.shout);
   say(line('motiGoes'));
 }
@@ -134,7 +142,7 @@ function marchTick(dt){
   if(!march) return;
   march.t+=dt;
   if(!march.done&&march.t>=MARCH.out){ march.done=true; whistle(); say(line('motiShouts')); }
-  if(protest&&march.t>=MARCH.out+MARCH.shout){ protest.t=0; tension=Math.max(0,tension-4); award('union'); }
+  if(protest&&protest===march.of&&march.t>=MARCH.out+MARCH.shout){ protest.t=0; tension=Math.max(0,tension-4); award('union'); }
   if(march.t>=MARCH.out+MARCH.shout+MARCH.back){ march=null; say(line('motiBack')); }
 }
 function drawMarch(){
@@ -150,13 +158,13 @@ function chaosTick(dt){
   choiceTick(dt);
   if(time>nextChaos&&!choice){
     if(!chaosBag.length){
-      chaosBag=['cow','hawk','tea','call','protest',...here().trouble];
+      chaosBag=['cow','hawk','tea','call','protest'];
       for(let i=chaosBag.length-1;i>0;i--){ const j=chance.chaos()*(i+1)|0; [chaosBag[i],chaosBag[j]]=[chaosBag[j],chaosBag[i]]; }
     }
     const name=chaosBag.pop();
     /* troubles are far apart at first and close in as the shift goes on */
     nextChaos=time+(20+chance.chaos()*12)*(phaseAt(time).gap||1)*(1.5-.5*Math.min(1,time/180));
-    const busy={cow,hawk,tea:tea||march,call,protest}[name];
+    const busy={cow,hawk,tea:tea||march,call,protest:protest||march}[name];
     if(!busy&&!(name==='protest'&&vip)) EVENTS[name]();
   }
   if(cow){
@@ -167,15 +175,17 @@ function chaosTick(dt){
     if(ai&&!march&&cow&&!cow.leaving&&cow.t>2&&whistleCd<=0) useWhistle();
   }
   if(hawk){ hawk.t-=dt; hawk.d-=15*dt; if(hawk.t<=0||hawk.d<30) hawk=null; }
+  /* the AI shoos a hawker too, when no argument needs the whistle more */
+  if(ai&&hawk&&hawk.t<9&&!march&&whistleCd<=0&&!cars.some(c=>c.argue>0)) useWhistle();
   if(flood&&(flood.t-=dt)<=0) flood=null;
   if(tea){
     tea.t-=dt;
-    if(!ai&&(tea.flip-=dt)<=0){
+    if(!ai&&!call&&(tea.flip-=dt)<=0){
       const wild=['NS','EW',null][chance.luck()*3|0];
       setSignals(wild); if(chance.luck()<.35) { signal[APPS[chance.luck()*4|0]]=true; paintPad(); }
       tea.flip=2.3;
     }
-    if(tea.t<=0){ tea=null; if(!ai) setSignals(null); say(line('teaBack')); }
+    if(tea.t<=0){ tea=null; if(!ai&&!call) setSignals(null); say(line('teaBack')); }
   }
   if(call&&(call.t-=dt)<=0){ call=null; aiAxis=null; aiTimer=0; setSignals(null); }
   marchTick(dt);

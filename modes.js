@@ -94,7 +94,7 @@ function scoreCard(){
   text(rank[1].toUpperCase(),760,70,'#fde047','Bungee,cursive','#4c1d95');
   text(String(score),905,170,'#fff','Bungee,cursive','#ff3d8b');
   text('points in '+clock(time-since)+' · best streak '+bestStreak,1030,40,'#e9fffb');
-  text((daily?'Daily challenge '+today():here().name+', '+level)+' · jammed at '+clockNow()+', day '+dayNumber(),1090,36,'#f9a8d4');
+  text((daily?'Daily challenge '+today():PLACE.name+', '+level)+' · jammed at '+clockNow()+', day '+dayNumber(),1090,36,'#f9a8d4');
   text(rank[2],1165,38,'#99f6e4');
   g=main;
   return c;
