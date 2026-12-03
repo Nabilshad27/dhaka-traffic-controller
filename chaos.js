@@ -13,8 +13,8 @@ const emergency=c=>c.kind==='ambulance'||c.kind==='fire';
 const crossRed=a=>APPS.every(x=>axis(x)===axis(a)||!signal[x]);
 function sendFire(a){
   fireDue={a,plan:design('fire',chance.fire)};
-  announce('Fire Brigade!',NAMES[a]+' road: turn both crossing roads red.','#f87171');
-  say(line('fire')+' ('+NAMES[a]+')'); Sound.play('siren');
+  announce(T('Fire Brigade!'),T('{r} road: turn both crossing roads red.',{r:road(a)}),'#f87171');
+  say(line('fire')+' ('+road(a)+')'); Sound.play('siren');
 }
 
 /* How much a vehicle is held back by water or a hawker at the window. */
@@ -35,8 +35,8 @@ function stalled(c,dt){
 function startFlood(){
   if(chance.rain()>.75) return;
   flood={a:APPS[chance.rain()*4|0],lane:chance.rain()<.5?0:1,t:18};
-  say(line('flood')+' ('+NAMES[flood.a]+')');
-  announce('Waterlogging!',NAMES[flood.a]+' road is under water.','#5aa9ff');
+  say(line('flood')+' ('+road(flood.a)+')');
+  announce(T('Waterlogging!'),T('{r} road is under water.',{r:road(flood.a)}),'#5aa9ff');
 }
 
 /* ---------- choices ---------- */
@@ -48,10 +48,10 @@ function paintChoice(){
   const card=$('choice');
   card.classList.toggle('show',!!choice);
   if(!choice) return;
-  $('ctitle').textContent=choice.title; $('ctext').textContent=choice.text;
+  $('ctitle').textContent=T(choice.title); $('ctext').textContent=T(choice.text,choice.road?{r:road(choice.road)}:null);
   for(let i=0;i<3;i++){
     const o=choice.options[i], b=$('c'+(i+1));
-    b.hidden=!o; if(o) b.innerHTML=label(o.label,(i+1)+' · '+o.hint);
+    b.hidden=!o; if(o) b.innerHTML=label(T(o.label),(i+1)+' · '+T(o.hint));
   }
   card.classList.toggle('three',choice.options.length>2);
 }
@@ -73,19 +73,19 @@ function choiceTick(dt){
 const EVENTS={
   cow(){
     cow={a:APPS[chance.chaos()*4|0],t:0,leaving:0};
-    Sound.play('moo'); say(line('cow')+' ('+NAMES[cow.a]+')');
-    announce('Goru rastay!','Cow on the '+NAMES[cow.a]+' road. Blow the whistle (Q).','#ffb454');
+    Sound.play('moo'); say(line('cow')+' ('+road(cow.a)+')');
+    announce(T('Goru rastay!'),T('Cow on the {r} road. Blow the whistle (Q).',{r:road(cow.a)}),'#ffb454');
   },
   hawk(){
     const queue=a=>cars.filter(c=>c.a===a&&c.s<=LINE+1).length+backlog[a];
     const a=APPS.slice().sort((p,q)=>queue(q)-queue(p))[0];
     hawk={a,d:LINE-8,t:11};
-    say(line('hawk')+' ('+NAMES[a]+')');
-    announce('Hawker alert!','Balloons at the '+NAMES[a]+' signal. Traffic slows.','#f9a8d4');
+    say(line('hawk')+' ('+road(a)+')');
+    announce(T('Hawker alert!'),T('Balloons at the {r} signal. Traffic slows.',{r:road(a)}),'#f9a8d4');
   },
   tea(){
     const refuse=()=>{ whistleCd=Math.max(whistleCd,10); tension=Math.min(100,tension+5); say(line('teaNo')); };
-    ask({title:'Cha break?',text:'Moti bhai: "Boss, ek cup cha kheye ashi?"',aiPick:1,fallback:refuse,options:[
+    ask({id:'tea',title:'Cha break?',text:'Moti bhai: "Boss, ek cup cha kheye ashi?"',aiPick:1,fallback:refuse,options:[
       {label:'Jan, khan',hint:'Calmer city, wild signals',run:()=>{ if(march){ say(line('motiBusy')); return; } tea={t:8,flip:0}; tension=Math.max(0,tension-18); say(line('teaYes')); }},
       {label:'Duty age',hint:'He sulks, slow whistle',run:refuse}
     ]});
@@ -101,10 +101,10 @@ const EVENTS={
       say(line('callObey'));
     };
     const refuse=()=>{
-      if(chance.luck()<.55){ score+=15; pop(MID,MID-96,'+15 Shahosh!','#4ade80'); say(line('callBrave')); award('brave'); }
-      else { score=Math.max(0,score-20); whistleCd=15; tension=Math.min(100,tension+6); pop(MID,MID-96,'-20 Penalty','#ff6b6b'); say(line('callFined')); }
+      if(chance.luck()<.55){ score+=15; pop(MID,MID-96,T('+15 Shahosh!'),'#4ade80'); say(line('callBrave')); award('brave'); }
+      else { score=Math.max(0,score-20); whistleCd=15; tension=Math.min(100,tension+6); pop(MID,MID-96,T('-20 Penalty'),'#ff6b6b'); say(line('callFined')); }
     };
-    ask({title:'Phone ashche!',text:'"Boro sir er gari age charen!" ('+NAMES[a]+')',aiPick:tension<75?1:0,fallback:refuse,options:[
+    ask({title:'Phone ashche!',text:'"Boro sir er gari age charen!" ({r})',road:a,aiPick:tension<75?1:0,fallback:refuse,options:[
       {label:'Ji sir',hint:'Lights locked, jam grows',run:obey},
       {label:'Line e ashen',hint:'Bonus or penalty',run:refuse}
     ]});
@@ -112,7 +112,7 @@ const EVENTS={
   protest(){
     const a=APPS[chance.chaos()*4|0];
     protest={a,t:22};
-    Sound.play('bell'); say(line('protest')+' ('+NAMES[a]+')');
+    Sound.play('bell'); say(line('protest')+' ('+road(a)+')');
     askProtest(true);
   }
 };
@@ -125,7 +125,7 @@ function askProtest(canTalk){
     if(chance.luck()<.6){ protest.t=2; say(line('protestTalk')); award('union'); }
     else { protest.t+=5; tension=Math.min(100,tension+9); say(line('protestFail')); askProtest(false); }
   }};
-  ask({title:'Rickshaw union michil!',text:NAMES[protest.a]+' road is blocked. Stop it fast.',aiPick:0,t:protest.t,max:protest.t,
+  ask({id:'protest',title:'Rickshaw union michil!',text:'{r} road is blocked. Stop it fast.',road:protest.a,aiPick:0,t:protest.t,max:protest.t,
     options:canTalk?[moti,talk,pay]:[moti,pay]});
 }
 /* Moti bhai leaves the podium, breaks up the michil with his whistle and walks back. */
@@ -133,7 +133,7 @@ const MARCH={out:1.4,shout:1.4,back:1.4};
 function sendMoti(){
   if(!protest||march) return;
   if(tea){ tea=null; if(!ai&&!call) setSignals(null); }
-  if(choice&&choice.title==='Cha break?'){ choice=null; paintChoice(); }
+  if(choice&&choice.id==='tea'){ choice=null; paintChoice(); }
   march={a:protest.a,of:protest,t:0,done:false};
   protest.t=Math.max(protest.t,MARCH.out+MARCH.shout);
   say(line('motiGoes'));
@@ -152,7 +152,7 @@ function drawMarch(){
   const walking=k>0&&k<1, x=MID+(tx-MID)*k, y=MID+(ty-MID)*k-(walking?Math.abs(Math.sin(time*13))*4:0);
   const pose=march.t>=MARCH.out&&k===1?'whistle':'wild';
   g.save(); g.translate(x,y); g.scale(1.12,1.12); figure(pose,time,tension,rain>0,true); g.restore();
-  if(k===1) tag(x,y-58,'Michil bondho! Bari jan!','#fde68a');
+  if(k===1) tag(x,y-58,T('Michil bondho! Bari jan!'),'#fde68a');
 }
 function chaosTick(dt){
   choiceTick(dt);
@@ -189,7 +189,7 @@ function chaosTick(dt){
   }
   if(call&&(call.t-=dt)<=0){ call=null; aiAxis=null; aiTimer=0; setSignals(null); }
   marchTick(dt);
-  if(protest&&(protest.t-=dt)<=0){ protest=null; if(choice&&choice.title.startsWith('Rickshaw')){ choice=null; paintChoice(); } if(!march) say(line('protestOver')); }
+  if(protest&&(protest.t-=dt)<=0){ protest=null; if(choice&&choice.id==='protest'){ choice=null; paintChoice(); } if(!march) say(line('protestOver')); }
 }
 /* The whistle also sends off cows and hawkers. */
 function shoo(){
@@ -233,7 +233,7 @@ function drawCow(){
   /* an Eid garland */
   for(let i=-4;i<=4;i++) dot(-16-Math.abs(i)*.7,i*3,2.4,i%2?'#fbbf24':'#ff3d8b');
   g.restore();
-  if(!cow.leaving&&cow.t>1.4&&Math.floor(time*1.3)%3===0) tag(x+46,y-48,'Hambaa!','#fff');
+  if(!cow.leaving&&cow.t>1.4&&Math.floor(time*1.3)%3===0) tag(x+46,y-48,T('Hambaa!'),'#fff');
 }
 function tag(x,y,text,fill){
   g.font='800 13px "Baloo Da 2",sans-serif'; g.textAlign='center'; g.textBaseline='middle';
@@ -249,7 +249,7 @@ function drawHawk(){
     g.strokeStyle='rgba(255,255,255,.6)'; g.lineWidth=.7; g.beginPath(); g.moveTo(x,y); g.lineTo(bx,by); g.stroke();
     dot(bx,by,5,col); dot(bx-1.5,by-1.5,1.4,'rgba(255,255,255,.8)');
   });
-  tag(x,y-32,'Balloon nen!','#fde68a');
+  tag(x,y-32,T('Balloon nen!'),'#fde68a');
 }
 function drawProtest(){
   const turn=HEADING[protest.a]+.95;
@@ -273,22 +273,22 @@ function drawChaos(){
   if(march) drawMarch();
   for(const c of cars){
     if(c.kind==='fire'&&c.s<=LINE+1&&!(signal[c.a]&&crossRed(c.a))){
-      const p=pose(c); tag(p.x,p.y-30,!signal[c.a]?'Fire! Green dorkar':(axis(c.a)==='NS'?'East + West':'North + South')+' bondho korun!','#fecaca');
+      const p=pose(c); tag(p.x,p.y-30,!signal[c.a]?T('Fire! Green dorkar'):T('{x} bondho korun!',{x:T(axis(c.a)==='NS'?'East + West':'North + South')}),'#fecaca');
     }
-    if(c.stall>0){ const p=pose(c); tag(p.x,p.y-24,'Start hoy na!','#bfe3ff'); }
+    if(c.stall>0){ const p=pose(c); tag(p.x,p.y-24,T('Start hoy na!'),'#bfe3ff'); }
     if(c.boss){ const p=pose(c); g.strokeStyle='#e5e7eb'; g.lineWidth=1.5; g.beginPath(); g.moveTo(p.x,p.y); g.lineTo(p.x,p.y-20); g.stroke(); box(p.x,p.y-20,14,9,1,'#006a4e'); dot(p.x+6,p.y-15.5,2.8,'#f42a41'); }
   }
 }
 /* While you are deciding, the junction runs in slow motion. */
 const pace=()=>choice&&!ai?.35:1;
 function chaosNotices(list){
-  if(pace()<1) list.push('SLOW MOTION · CHOOSE');
-  if(cow&&!cow.leaving) list.push('COW ON '+NAMES[cow.a].toUpperCase()+' · WHISTLE (Q)');
-  if(flood) list.push('WATERLOGGED: '+NAMES[flood.a].toUpperCase());
-  if(hawk) list.push('HAWKER: '+NAMES[hawk.a].toUpperCase());
-  if(protest) list.push('MICHIL: '+NAMES[protest.a].toUpperCase()+' '+Math.ceil(protest.t)+'s');
-  if(call) list.push('BORO SIR: LIGHTS LOCKED '+Math.ceil(call.t)+'s');
-  if(tea) list.push('CHA BREAK '+Math.ceil(tea.t)+'s');
+  if(pace()<1) list.push(T('Slow motion · choose'));
+  if(cow&&!cow.leaving) list.push(T('Cow on {r} · whistle (Q)',{r:road(cow.a)}));
+  if(flood) list.push(T('Waterlogged: {r}',{r:road(flood.a)}));
+  if(hawk) list.push(T('Hawker: {r}',{r:road(hawk.a)}));
+  if(protest) list.push(T('Michil: {r} {s}s',{r:road(protest.a),s:Math.ceil(protest.t)}));
+  if(call) list.push(T('Boro sir: lights locked {s}s',{s:Math.ceil(call.t)}));
+  if(tea) list.push(T('Cha break {s}s',{s:Math.ceil(tea.t)}));
 }
 /* While Moti bhai is away only the cup is left on the podium. */
 function emptyPodium(cup){
@@ -297,5 +297,5 @@ function emptyPodium(cup){
   if(!cup) return;
   box(MID-7,MID+6,14,15,3,'#fff'); box(MID-5,MID+8,10,5,2,'#9a5b2c');
   for(let i=0;i<3;i++){ const k=(time*.8+i/3)%1; dot(MID+Math.sin(k*6+i)*4,MID+3-k*22,2+k*3,'rgba(255,255,255,'+(.5*(1-k))+')'); }
-  tag(MID,MID-30,'Cha khacchi...','#fff');
+  tag(MID,MID-30,T('Cha khacchi...'),'#fff');
 }

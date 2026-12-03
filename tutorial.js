@@ -38,7 +38,7 @@ function nextLesson(){
   cars.forEach(c=>{ if(c.argue>100) c.argue=0; });
   tutorial.step++; tutorial.wait=0;
   const l=LESSONS[tutorial.step];
-  if(l){ if(l.enter) l.enter(); say(l.title); } else say('Shabash! Training shesh.');
+  if(l){ if(l.enter) l.enter(); say(T(l.title)); } else say(T('Shabash! Training shesh.'));
   paintCoach();
 }
 function tutorialTick(dt){
@@ -48,7 +48,7 @@ function tutorialTick(dt){
   if(!l) return;
   if(tutorial.wait>0){ if((tutorial.wait-=dt)<=0) nextLesson(); return; }
   if(l.tick) l.tick();
-  if(l.done()){ tutorial.wait=1.3; pop(MID,MID-96,'Shabash!','#4ade80'); Sound.play('bonus'); }
+  if(l.done()){ tutorial.wait=1.3; pop(MID,MID-96,T('Shabash!'),'#4ade80'); Sound.play('bonus'); }
 }
 /* The instruction card, and a pulse on the button it talks about. */
 function paintCoach(){
@@ -57,11 +57,11 @@ function paintCoach(){
   card.classList.toggle('show',!!tutorial);
   if(!tutorial) return;
   const l=LESSONS[tutorial.step];
-  $('lstep').textContent=l?'Practice · lesson '+(tutorial.step+1)+' of '+LESSONS.length:'Practice complete';
-  $('ltitle').textContent=l?l.title:'Shabash, boss!';
-  $('ltext').textContent=l?l.text:'You are ready for a real shift.';
-  $('lskip').textContent=l?'Skip lesson':'Start a real shift';
-  $('lexit').textContent=l?'Leave practice':'Practice again';
+  $('lstep').textContent=l?T('Practice · lesson {n} of {m}',{n:tutorial.step+1,m:LESSONS.length}):T('Practice complete');
+  $('ltitle').textContent=T(l?l.title:'Shabash, boss!');
+  $('ltext').textContent=T(l?l.text:'You are ready for a real shift.');
+  $('lskip').textContent=T(l?'Skip lesson':'Start a real shift');
+  $('lexit').textContent=T(l?'Leave practice':'Practice again');
   if(l&&l.glow) document.querySelector(l.glow).setAttribute('data-hint','');
 }
 function coachButton(first){

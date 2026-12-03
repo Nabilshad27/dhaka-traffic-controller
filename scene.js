@@ -6,9 +6,9 @@ function seeded(n){ return ()=>(n=(n*16807)%2147483647)/2147483647; }
 
 /* The one junction the whole game is played on, and its name board in the corner of the road. */
 const PLACE={name:'Mohakhali',bn:'মহাখালী'};
-function drawPlace(){
+function drawPlace(x){
   g.font='800 15px "Baloo Da 2","Nirmala UI",sans-serif'; g.textAlign='left'; g.textBaseline='middle';
-  const x=ai?130:96, w=g.measureText(PLACE.bn).width+24;
+  const w=g.measureText(PLACE.bn).width+24;
   box(x,12,w,28,14,'rgba(11,14,17,.85)'); g.fillStyle='#93c5fd'; g.fillText(PLACE.bn,x+12,27);
 }
 
@@ -68,7 +68,7 @@ function paintBackground(){
       for(const [thing,a,d,extra] of roofs[(i*5)%roofs.length]) roofThings[thing](a,d,extra);
       b.restore();
       paintShop(b,x,y,i);
-      litSpots.push([x+30,y+90,36,.4],[x+84,y+90,36,.4],[x+w/2,y+54,54,.24]);
+      litSpots.push([x+30,y+90,36,.4,i],[x+84,y+90,36,.4,i],[x+w/2,y+54,54,.24,i]);
     }
   }
   /* footpath */
@@ -250,7 +250,8 @@ function nightLight(){
   if(n<=.02) return;
   g.fillStyle='rgba(8,14,48,'+(.46*n)+')'; g.fillRect(0,0,SIZE,SIZE);
   g.save(); g.globalCompositeOperation='lighter';
-  for(const [x,y,r,a] of litSpots) glow(x,y,r,'255,184,90',a*n);
+  /* a shop with its shutter down shows no light */
+  for(const [x,y,r,a,i] of litSpots) glow(x,y,r,'255,184,90',a*n*(i===undefined?1:1-(shutters[i]||0)*.9));
   for(const c of cars) if(c.kind!=='pushcart') beam(c,n);
   g.restore();
 }

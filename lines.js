@@ -61,18 +61,20 @@ const RANKS=[
 ];
 const bags={};
 function line(key){
-  if(!bags[key]||!bags[key].length){
-    bags[key]=[...LINES[key]];
-    for(let i=bags[key].length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [bags[key][i],bags[key][j]]=[bags[key][j],bags[key][i]]; }
+  const id=lang+key;
+  if(!bags[id]||!bags[id].length){
+    bags[id]=[...(lang==='bn'?LINES_BN:LINES)[key]];
+    for(let i=bags[id].length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [bags[id][i],bags[id][j]]=[bags[id][j],bags[id][i]]; }
   }
-  return bags[key].pop();
+  return bags[id].pop();
 }
 /* Harder levels earn a rank with fewer vehicles. */
 function rankFor(score,level){
   const worth=score*({easy:.8,normal:1,hard:1.45}[level]||1);
-  return RANKS.filter(r=>worth>=r[0]).pop();
+  let i=0; RANKS.forEach((r,k)=>{ if(worth>=r[0]) i=k; });
+  return lang==='bn'?[RANKS[i][0],...RANKS_BN[i]]:RANKS[i];
 }
 function moodLine(tension,time){
-  const set=MOODS.find(m=>tension<m[0])[1];
+  const k=MOODS.findIndex(m=>tension<m[0]), set=lang==='bn'?MOODS_BN[k]:MOODS[k][1];
   return set[Math.floor(time/7)%set.length];
 }

@@ -16,6 +16,9 @@ A browser game about running Mohakhali, one very busy Dhaka junction. An AI offi
 - Sergeant Moti bhai, witty Banglish commentary and end-of-shift ranks
 - Sound effects and background music generated in the browser, with a volume slider
 - Evening lighting and pedestrians, with sixteen different shopfronts under Bangla signs
+- Shops that keep their own hours: shutters roll up in the morning, the biryani shop gets a lunch queue, neon signs glow at night, and shutters slam down during a michil
+- Shopkeepers who come out to watch arguments, and awnings that drip in the rain
+- An English and Bangla switch, in the header and on the opening screen
 - Turning traffic with indicators, and a combo multiplier for keeping things calm
 - Cows on the road, waterlogging, street hawkers and rickshaw union protests, with pop-up warnings
 - Quick choices: Moti bhai's tea break, a VIP phone call, and a protest he can go and stop himself (press 1, 2 or 3; the road slows while you decide)
@@ -62,6 +65,7 @@ Only shifts played from the start can be posted. Each needs a one-time ticket, a
 - `modes.js`: the passing day, daily challenge, pop-ups and score card
 - `rewards.js`: badges, unlockable looks and the leaderboard
 - `tutorial.js`: the guided practice shift
+- `lang.js`: every word in Bangla, and the language switch
 - `audio.js`: sound effects and music
 - `online.js` and `api/`: the world leaderboard
 

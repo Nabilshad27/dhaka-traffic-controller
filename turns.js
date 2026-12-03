@@ -64,16 +64,16 @@ let streak=0, bestStreak=0, quiet=0;
 const multiplier=()=>1+Math.min(3,Math.floor(streak/12));
 function cheer(){
   streak++; bestStreak=Math.max(bestStreak,streak);
-  if(streak%12===0&&streak<=36){ pop(MID,MID+96,'x'+multiplier()+' Combo!','#c6ff4d'); say(line('combo')); Sound.play('bonus'); }
+  if(streak%12===0&&streak<=36){ pop(MID,MID+96,T('x{n} Combo!',{n:multiplier()}),'#c6ff4d'); say(line('combo')); Sound.play('bonus'); }
   if(streak>=40) award('combo');
 }
 function breakStreak(){
-  if(streak>=12) pop(MID,MID+96,'Combo gelo!','#ff6b6b');
+  if(streak>=12) pop(MID,MID+96,T('Combo gelo!'),'#ff6b6b');
   streak=0; quiet=0;
 }
 function drawCombo(){
   if(streak<4) return;
-  const text='x'+multiplier()+'  '+streak+' streak';
+  const text=T('x{m}  {n} streak',{m:multiplier(),n:streak});
   g.font='800 15px "Baloo Da 2",sans-serif'; g.textAlign='left'; g.textBaseline='middle';
   const w=g.measureText(text).width+28, y=SIZE-122;
   box(12,y,w,30,15,'rgba(11,14,17,.9)'); box(18,y+24,(w-12)*((streak%12)/12||0),3,2,'#c6ff4d');

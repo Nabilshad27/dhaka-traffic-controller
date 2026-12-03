@@ -14,11 +14,15 @@ const PHASES=[
 const phaseAt=t=>PHASES.filter(p=>t%DAY_LENGTH>=p.from).pop();
 const dayNumber=()=>Math.floor(time/DAY_LENGTH)+1;
 /* The clock runs smoothly from one part of the day to the next, in five minute steps. */
-function clockNow(){
+function clockMins(){
   const t=time%DAY_LENGTH, i=PHASES.indexOf(phaseAt(time)), p=PHASES[i];
   const next=PHASES[i+1]||{from:DAY_LENGTH,at:PHASES[0].at+1440};
-  const mins=Math.floor((p.at+(next.at-p.at)*(t-p.from)/(next.from-p.from))/5)*5%1440;
-  return (Math.floor(mins/60)%12||12)+':'+String(mins%60).padStart(2,'0')+(mins<720?' AM':' PM');
+  return Math.floor((p.at+(next.at-p.at)*(t-p.from)/(next.from-p.from))/5)*5%1440;
+}
+function clockNow(){
+  const mins=clockMins(), h=Math.floor(mins/60), hm=(h%12||12)+':'+String(mins%60).padStart(2,'0');
+  if(lang!=='bn') return hm+(mins<720?' AM':' PM');
+  return (h<4?'রাত':h<12?'সকাল':h<15?'দুপুর':h<18?'বিকাল':h<20?'সন্ধ্যা':'রাত')+' '+bnNum(hm);
 }
 let daily=false, current=null;
 
@@ -87,18 +91,19 @@ function scoreCard(){
     if(shadow){ g.fillStyle=shadow; g.fillText(t,546,y+7,940); }
     g.fillStyle=col; g.fillText(t,540,y,940);
   };
-  text('DHAKA ROAD CINEMA PRESENTS',112,34,'#99f6e4');
-  text('JAM CHARBE NA',208,92,'#c6ff4d','Bungee,cursive','#ff3d8b');
+  const display='Bungee,"Baloo Da 2",cursive';
+  text(T('Dhaka Road Cinema presents').toUpperCase(),112,34,'#99f6e4');
+  text(T('JAM CHARBE NA'),208,92,'#c6ff4d',display,'#ff3d8b');
   const name=$('pname').value.trim();
   if(name) text(name,288,50,'#fff',null,'#4c1d95');
   g.save(); g.translate(540,525); g.scale(5.4,5.4); figure('whistle',time,20,false); g.restore();
   const rank=rankFor(score,level);
-  text(rank[1].toUpperCase(),760,70,'#fde047','Bungee,cursive','#4c1d95');
-  text(String(score),905,170,'#fff','Bungee,cursive','#ff3d8b');
-  text('points in '+clock(time-since)+' · best streak '+bestStreak,1030,40,'#e9fffb');
-  text((daily?'Daily challenge '+today():PLACE.name+', '+level)+' · jammed at '+clockNow()+', day '+dayNumber(),1090,36,'#f9a8d4');
+  text(rank[1].toUpperCase(),760,70,'#fde047',display,'#4c1d95');
+  text(String(score),905,170,'#fff',display,'#ff3d8b');
+  text(T('points in {t} · best streak {b}',{t:clock(time-since),b:bestStreak}),1030,40,'#e9fffb');
+  text((daily?T('Daily challenge {d}',{d:today()}):(lang==='bn'?PLACE.bn:PLACE.name)+', '+T(NAMES_LEVEL[level]))+' · '+T('jammed at {c}, day {n}',{c:clockNow(),n:dayNumber()}),1090,36,'#f9a8d4');
   text(rank[2],1158,36,'#99f6e4');
-  text('Khelun: '+SITE.replace(/^https:\/\/|\/$/g,''),1206,32,'#fde047');
+  text(T('Khelun: ')+SITE.replace(/^https:\/\/|\/$/g,''),1206,32,'#fde047');
   g=main;
   return c;
 }

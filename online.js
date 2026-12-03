@@ -28,23 +28,24 @@ function paintPost(){
   const button=$('post'), note=$('postnote');
   const ready=over&&!ai&&!tutorial&&score>0&&!!shift.ticket;
   button.hidden=!ready; button.disabled=!!shift.posted;
-  button.textContent=shift.posted?'Posted':'Post to the world leaderboard';
+  const p=shift.posted;
+  button.textContent=T(p?'Posted':'Post to the world leaderboard');
   note.textContent=!worldOn||!over||ai?''
-    :shift.posted?shift.posted
-    :ready?'Your name and score will be visible to everyone.'
-    :score>0&&since>15?'The world leaderboard counts shifts you play from the start.':'';
+    :p?T(p.k,{n:p.n,m:p.mode?T(MODE_NAMES[p.mode]):''})
+    :ready?T('Your name and score will be visible to everyone.')
+    :score>0&&since>15?T('The world leaderboard counts shifts you play from the start.'):'';
 }
 async function postScore(){
   const mine=shift;
   if(!mine.ticket||mine.posted) return;
-  $('post').disabled=true; $('postnote').textContent='Sending...';
+  $('post').disabled=true; $('postnote').textContent=T('Sending...');
   try{
     const done=await api('board',{ticket:mine.ticket,name:$('pname').value.trim(),score,time:Math.floor(time-since),streak:bestStreak});
-    mine.posted=done.rank?'You are number '+done.rank+' in the world on '+MODE_NAMES[mine.mode]+'!':'Posted. Not high enough to be listed yet.';
+    mine.posted=done.rank?{k:'You are number {n} in the world on {m}!',n:done.rank,mode:mine.mode}:{k:'Posted. Not high enough to be listed yet.'};
     mine.id=done.id;
   }catch(e){
-    if(WHY[e.message]) mine.posted=WHY[e.message];
-    else if(mine===shift){ $('post').disabled=false; $('postnote').textContent='Could not reach the leaderboard. Try again.'; return; }
+    if(WHY[e.message]) mine.posted={k:WHY[e.message]};
+    else if(mine===shift){ $('post').disabled=false; $('postnote').textContent=T('Could not reach the leaderboard. Try again.'); return; }
   }
   if(mine===shift) paintPost();
 }
@@ -52,7 +53,7 @@ async function postScore(){
 /* The "Everyone" side of the leaderboard sheet. */
 async function paintWorld(){
   const rows=$('boardrows'), note=$('boardnote'), asked=++worldAsk;
-  rows.textContent=''; note.textContent='Loading...';
+  rows.textContent=''; note.textContent=T('Loading...');
   try{
     const lists=await Promise.all(modesShown().map(async mode=>{
       const {list}=await api('board?mode='+mode+(mode==='daily'?'&day='+today():''));
@@ -61,8 +62,8 @@ async function paintWorld(){
     if(asked!==worldAsk||boardScope!=='world') return;
     const list=bestOf(lists,20);
     fillBoard(list,e=>e.id===shift.id);
-    note.textContent=list.length?'Best shifts from all players.':'Nobody is on this board yet. Be the first.';
+    note.textContent=T(list.length?'Best shifts from all players.':'Nobody is on this board yet. Be the first.');
   }catch(e){
-    if(asked===worldAsk) note.textContent='Could not reach the leaderboard.';
+    if(asked===worldAsk) note.textContent=T('Could not reach the leaderboard.');
   }
 }

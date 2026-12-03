@@ -203,7 +203,9 @@ function paintShop(b,x,y,i){
 
 /* The parts of the shops that move, drawn over the painted background. */
 function shopLife(){
+  shopsTick();
   for(const s of shopSpots){
+    if(shutters[s.i]>.5) continue;
     if(s.kind==='steam') for(let k=0;k<3;k++){
       const t=(time*.55+k/3)%1; dot(s.x+Math.sin(t*6+k)*4,s.y-t*20,2+t*3.5,'rgba(255,255,255,'+(.32*(1-t))+')');
     }
@@ -217,4 +219,100 @@ function shopLife(){
       g.restore();
     }
   }
+  const p=shopBrush(g);
+  for(let i=0;i<16;i++){
+    const [x,y]=shopOrigin(i);
+    g.save(); g.translate(x,y);
+    drawShutter(p,shutters[i]);
+    if(STREET[i]==='biryani'&&shutters[i]<.5) lunchQueue(p);
+    if(gawk>.02&&shutters[i]<.5&&FACING.includes(i)) onlookers(p,i);
+    if(rain>0) drips(i);
+    g.restore();
+  }
+}
+
+/* ---------- the shops through the day ---------- */
+/* Opening hours in minutes after midnight on the junction clock. [0,1440] never closes. */
+const HOURS={tea:[0,1440],pharmacy:[0,1440],bus:[0,1440],fruit:[420,1380],grocery:[480,1380],sweets:[540,1380],flowers:[540,1380],
+  mobile:[570,1350],hardware:[570,1260],biryani:[600,1380],tailor:[600,1320],salon:[600,1320],bank:[600,1080],books:[630,1290],
+  electronics:[630,1350],fuchka:[900,1410]};
+/* the corners on each road, and the blocks in each corner that look onto the junction */
+const CORNERS={N:[0,1],S:[2,3],W:[0,2],E:[1,3]};
+const FACING=[1,2,3,4,6,7,8,9,11,12,13,14];
+function shopOrigin(i){
+  const [ox,oy]=[[0,0],[464,0],[0,464],[464,464]][i>>2];
+  return [ox+8+(i&1)*122,oy+8+(i>>1&1)*122];
+}
+const NEON=Object.fromEntries(Object.entries(SHOPS).map(([key,s])=>{
+  const n=parseInt(s.col.slice(1),16);
+  return [key,[n>>16,n>>8&255,n&255].map(v=>Math.round(v+(255-v)*.5)).join(',')];
+}));
+/* shutters: 0 open, 1 shut. gawk: how many people come out to watch an argument. lunch: the biryani queue. */
+let shutters=[], shopClock=-1, gawk=0, lunch=0;
+function shopWants(i,mins){
+  const [from,to]=HOURS[STREET[i]];
+  if(mins<from||mins>=to) return 1;
+  if(protest&&CORNERS[protest.a].includes(i>>2)) return .9;
+  return 0;
+}
+const toward=(v,want,up,down)=>v+Math.max(-down,Math.min(up,want-v));
+function shopsTick(){
+  const dt=time-shopClock, mins=clockMins(), snap=!(dt>=0&&dt<1)||shutters.length!==16;
+  shopClock=time;
+  /* shutters roll up slowly and come down with a bang */
+  for(let i=0;i<16;i++){ const want=shopWants(i,mins); shutters[i]=snap?want:toward(shutters[i],want,dt*1.4,dt*.55); }
+  gawk=toward(gawk,cars.some(c=>c.argue>0)?1:0,dt*3,dt*.8);
+  const meal=mins<720||mins>=900?0:5*Math.min(1,(mins-720)/40,(900-mins)/40);
+  lunch=snap?meal:toward(lunch,meal,dt*1.5,dt*1.5);
+}
+function drawShutter(p,down){
+  if(down<.01) return;
+  const h=26*down;
+  g.fillStyle='#7d8791'; g.fillRect(5,78,104,h);
+  g.fillStyle='rgba(0,0,0,.22)'; for(let y=81;y<78+h-2;y+=3) g.fillRect(5,y,104,1);
+  g.fillStyle='rgba(255,255,255,.16)'; g.fillRect(5,78,104,1.5);
+  p.rr(5,75+h,104,3,1,'#4b5259');
+  if(down>.97){ p.rr(54,97,7,6,1.5,'#f59e0b'); g.strokeStyle='#f59e0b'; g.lineWidth=1.3; g.beginPath(); g.arc(57.5,97,2.4,Math.PI,0); g.stroke(); }
+}
+function lunchQueue(p){
+  const shirts=['#0ea5e9','#f43f5e','#eab308','#14b8a6','#a855f7'];
+  for(let k=0;k<Math.round(lunch);k++) p.person(72-k*14,113+(k%2)*.6,shirts[k],k===2?'#3b1f12':null);
+}
+/* shopkeepers step out to enjoy somebody else's argument */
+function onlookers(p,i){
+  g.save(); g.globalAlpha=Math.min(1,gawk);
+  for(const [k,x] of [[0,24],[1,40]]){
+    const wave=Math.sin(time*9+i+k*2)*3;
+    p.person(x,112,k?'#f8fafc':SHOPS[STREET[i]].col);
+    p.line([[x+4,96],[x+8,88+wave]],'#b97a52',2);
+  }
+  p.circ(24,80,5.5,'#fff'); g.fillStyle='#0b0e11'; g.font='800 9px "Baloo Da 2",sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('?!',24,80.5);
+  g.restore();
+}
+function drips(i){
+  for(let k=0;k<10;k++){
+    const x=10.2+k*10.4, f=(time*1.6+k*.37+i*.21)%1, y=81+f*22;
+    g.strokeStyle='rgba(170,215,255,.85)'; g.lineWidth=1.2; g.beginPath(); g.moveTo(x,y); g.lineTo(x,y+3.5); g.stroke();
+    if(f>.82){ g.strokeStyle='rgba(200,230,255,'+(1-f)*4+')'; g.beginPath(); g.ellipse(x,105,2+(f-.82)*20,1.2,0,0,7); g.stroke(); }
+  }
+}
+/* Neon signs, drawn after the evening light so they shine through it. */
+function shopNeon(){
+  const n=nightLevel();
+  if(n<.05) return;
+  g.save();
+  g.font='800 17px "Baloo Da 2","Nirmala UI",sans-serif'; g.textAlign='center'; g.textBaseline='middle';
+  STREET.forEach((key,i)=>{
+    if(shutters[i]>.5) return;
+    /* the hardware shop's tube light has seen better days */
+    if(key==='hardware'&&Math.sin(time*31)+Math.sin(time*7.3)>1.5) return;
+    const [x,y]=shopOrigin(i), rgb=NEON[key];
+    g.globalCompositeOperation='lighter'; glow(x+57,y+54,62,rgb,.2*n);
+    g.globalCompositeOperation='source-over'; g.globalAlpha=n;
+    g.shadowColor='rgb('+rgb+')'; g.shadowBlur=10;
+    g.strokeStyle='rgb('+rgb+')'; g.lineWidth=2.4; g.beginPath(); g.roundRect(x+4,y+40,106,28,5); g.stroke();
+    g.fillStyle='#fff'; g.fillText(SHOPS[key].name,x+57,y+55,98);
+    g.shadowBlur=0; g.globalAlpha=1;
+  });
+  g.restore();
 }

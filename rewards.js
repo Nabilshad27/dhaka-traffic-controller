@@ -57,9 +57,9 @@ function award(id){
   const before=badgePoints();
   earned.push(id); writeSaved('dtc-badges',earned);
   const [,icon,name,,tier]=BADGES.find(b=>b[0]===id);
-  cheerToast(icon+' '+TIERS[tier].medal+' Badge: '+name+' · +'+TIERS[tier].points+' points');
+  cheerToast(icon+' '+TIERS[tier].medal+' '+T('Badge: {n} · +{p} points',{n:T(name),p:TIERS[tier].points}));
   const unlocked=OUTFITS.filter(o=>o.at>before&&o.at<=badgePoints()).pop();
-  if(unlocked){ wear(unlocked.id); cheerToast('🎁 Reward unlocked: '+unlocked.name+'. Moti bhai is wearing it!'); }
+  if(unlocked){ wear(unlocked.id); cheerToast(T('🎁 Reward unlocked: {n}. Moti bhai is wearing it!',{n:T(unlocked.name)})); }
   Sound.play('bonus');
 }
 function badgeTick(dt){
@@ -85,7 +85,7 @@ function outfitPicture(canvas,look){
 function paintBadges(){
   const have=badgePoints(), total=BADGES.reduce((sum,b)=>sum+TIERS[b[4]].points,0);
   const next=OUTFITS.find(o=>o.at>have);
-  $('badgecount').textContent=earned.length+' of '+BADGES.length+' badges · '+have+' of '+total+' points. '+(next?(next.at-have)+' more points unlock '+next.name+'.':'Every reward unlocked!');
+  $('badgecount').textContent=T('{a} of {b} badges · {c} of {d} points.',{a:earned.length,b:BADGES.length,c:have,d:total})+' '+(next?T('{n} more points unlock {o}.',{n:next.at-have,o:T(next.name)}):T('Every reward unlocked!'));
   $('badgebar').style.width=Math.round(have/total*100)+'%';
   const shelf=$('outfits'); shelf.textContent='';
   for(const o of OUTFITS){
@@ -94,7 +94,7 @@ function paintBadges(){
     b.type='button'; b.disabled=!open; b.className=outfit().id===o.id?'sel':'';
     b.setAttribute('aria-pressed',outfit().id===o.id);
     b.appendChild(c);
-    b.insertAdjacentHTML('beforeend',label(o.name,!open?'🔒 '+o.at+' points':outfit().id===o.id?'Wearing':'Tap to wear'));
+    b.insertAdjacentHTML('beforeend',label(T(o.name),!open?'🔒 '+T('{n} points',{n:o.at}):T(outfit().id===o.id?'Wearing':'Tap to wear')));
     b.onclick=()=>{ wear(o.id); Sound.play('click'); paintBadges(); };
     shelf.appendChild(b);
   }
@@ -105,7 +105,7 @@ function paintBadges(){
       const [at,need]=count(), part=Math.min(at,need);
       meter='<span class="meter"><u style="width:'+Math.round(part/need*100)+'%"></u></span><small>'+part+' / '+need+'</small>';
     }
-    return '<li class="'+(won?'won':'')+'"><i aria-hidden="true">'+(won?icon:'🔒')+'</i><span><b>'+TIERS[tier].medal+' '+name+' <em>+'+TIERS[tier].points+'</em></b>'+how+meter+'</span></li>';
+    return '<li class="'+(won?'won':'')+'"><i aria-hidden="true">'+(won?icon:'🔒')+'</i><span><b>'+TIERS[tier].medal+' '+T(name)+' <em>+'+TIERS[tier].points+'</em></b>'+T(how)+meter+'</span></li>';
   }).join('');
 }
 
@@ -136,7 +136,7 @@ const MODE_NAMES={easy:'Easy',normal:'Normal',hard:'Hard',daily:'Daily'};
 /* the boards behind a filter: "All" mixes every difficulty into one list */
 const modesShown=()=>shownBoard==='all'?Object.keys(MODE_NAMES):[shownBoard];
 const bestOf=(lists,most)=>lists.flat().sort((p,q)=>q.score-p.score).slice(0,most);
-const shortDay=date=>{ const d=new Date(date+'T00:00:00'); return isNaN(d)?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}); };
+const shortDay=date=>{ const d=new Date(date+'T00:00:00'); return isNaN(d)?'':d.toLocaleDateString(lang==='bn'?'bn-BD':'en-GB',{day:'numeric',month:'short'}); };
 /* Writes each shift as text, so a name can never be read as markup. */
 function fillBoard(list,isMine){
   const rows=$('boardrows'); rows.textContent='';
@@ -146,9 +146,9 @@ function fillBoard(list,isMine){
     add(row,'span','rank',['🥇','🥈','🥉'][i]||i+1);
     const who=add(row,'span','who');
     add(who,'b','',e.name);
-    add(who,'small','',(you?'You · ':'')+'⏱ '+clock(e.time)+' · '+shortDay(e.date));
-    add(row,'span','lvl '+e.mode,MODE_NAMES[e.mode]);
-    add(add(row,'span','pts',e.score),'small','','points');
+    add(who,'small','',(you?T('You · '):'')+'⏱ '+(lang==='bn'?bnNum(clock(e.time)):clock(e.time))+' · '+shortDay(e.date));
+    add(row,'span','lvl '+e.mode,T(MODE_NAMES[e.mode]));
+    add(add(row,'span','pts',e.score),'small','',T('points'));
   });
 }
 function paintBoard(){
@@ -161,6 +161,6 @@ function paintBoard(){
   if(boardScope==='world'){ paintWorld(); return; }
   const list=bestOf(modesShown().map(mode=>(boards[mode==='daily'?'daily-'+today():mode]||[]).map(e=>({...e,mode}))),BOARD_SIZE);
   fillBoard(list,e=>!!lastEntry&&e.id===lastEntry.id);
-  $('boardnote').textContent=list.length?'Best shifts played on this device.':shownBoard==='daily'?'Nobody has finished today\'s challenge yet.':'No shifts here yet. Take over from Moti bhai and set the first score.';
+  $('boardnote').textContent=T(list.length?'Best shifts played on this device.':shownBoard==='daily'?'Nobody has finished today\'s challenge yet.':'No shifts here yet. Take over from Moti bhai and set the first score.');
 }
 addEventListener('pagehide',saveLifetime);
