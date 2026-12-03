@@ -38,9 +38,7 @@ const LINES={
   protestPay:['Cha-singara dilam, michil shesh.'],
   protestTalk:['Kotha shune shobai bari gelo.','Moti bhai neta hoye gelo.'],
   protestFail:['Bujhlo na! Michil aro boro.'],
-  protestOver:['Michil shesh. Rasta khola.'],
-  jumma:['Jumma shesh! Shobai ek shathe rastay.'],
-  school:['School chhuti! Rickshaw er bonna.','Abbu-ammu shobai ashche nite.']
+  protestOver:['Michil shesh. Rasta khola.']
 };
 const MOODS=[
   [25,['Shob fit, boss.','Aj junction bhodro.','Cha ta ektu enjoy kori.']],
@@ -64,7 +62,7 @@ function line(key){
 }
 /* Harder levels earn a rank with fewer vehicles. */
 function rankFor(score,level){
-  const worth=score*({easy:.8,normal:1,hard:1.45}[level]||1)*DAYS[day].worth;
+  const worth=score*({easy:.8,normal:1,hard:1.45}[level]||1);
   return RANKS.filter(r=>worth>=r[0]).pop();
 }
 function moodLine(tension,time){

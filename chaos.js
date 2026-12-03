@@ -28,6 +28,7 @@ function startFlood(){
   if(chance.rain()>.75) return;
   flood={a:APPS[chance.rain()*4|0],lane:chance.rain()<.5?0:1,t:18};
   say(line('flood')+' ('+NAMES[flood.a]+')');
+  announce('Waterlogging!',NAMES[flood.a]+' road is under water.','#5aa9ff');
 }
 
 /* ---------- choices ---------- */
@@ -60,12 +61,14 @@ const EVENTS={
   cow(){
     cow={a:APPS[chance.chaos()*4|0],t:0,leaving:0};
     Sound.play('moo'); say(line('cow')+' ('+NAMES[cow.a]+')');
+    announce('Goru rastay!','Cow on the '+NAMES[cow.a]+' road. Blow the whistle (Q).','#ffb454');
   },
   hawk(){
     const queue=a=>cars.filter(c=>c.a===a&&c.s<=LINE+1).length+backlog[a];
     const a=APPS.slice().sort((p,q)=>queue(q)-queue(p))[0];
     hawk={a,d:LINE-8,t:11};
     say(line('hawk')+' ('+NAMES[a]+')');
+    announce('Hawker alert!','Balloons at the '+NAMES[a]+' signal. Traffic slows.','#f9a8d4');
   },
   tea(){
     const refuse=()=>{ whistleCd=Math.max(whistleCd,14); tension=Math.min(100,tension+5); say(line('teaNo')); };
@@ -105,11 +108,10 @@ function chaosTick(dt){
   if(time>nextChaos&&!choice){
     if(!chaosBag.length){
       chaosBag=['cow','hawk','tea','call','protest'];
-      if(DAYS[day].cows) chaosBag.push('cow','cow');
       for(let i=chaosBag.length-1;i>0;i--){ const j=chance.chaos()*(i+1)|0; [chaosBag[i],chaosBag[j]]=[chaosBag[j],chaosBag[i]]; }
     }
     const name=chaosBag.pop();
-    nextChaos=time+(20+chance.chaos()*12)*DAYS[day].gap;
+    nextChaos=time+(20+chance.chaos()*12)*(phaseAt(time).gap||1);
     const busy={cow,hawk,tea,call,protest}[name];
     if(!busy&&!(name==='protest'&&vip)) EVENTS[name]();
   }

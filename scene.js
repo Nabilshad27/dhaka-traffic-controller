@@ -235,8 +235,11 @@ function wires(){
   }
 }
 
-/* Day turns to evening and back every 2.5 minutes. */
-function nightLevel(){ return Math.max(0,Math.min(1,.5-Math.cos(time/150*Math.PI*2)*.9)); }
+/* The light follows the junction's day: dusk after school, night for Eid shopping, then morning again. */
+function nightLevel(){
+  const t=time%DAY_LENGTH;
+  return Math.max(0,Math.min(1,(t-90)/20,(DAY_LENGTH-t)/7));
+}
 function glow(x,y,r,rgb,a){
   const gr=g.createRadialGradient(x,y,0,x,y,r);
   gr.addColorStop(0,'rgba('+rgb+','+a+')'); gr.addColorStop(1,'rgba('+rgb+',0)');
@@ -256,7 +259,7 @@ function nightLight(){
   const dusk=n*(1-n)*4;
   if(dusk>.05){ g.fillStyle='rgba(255,110,50,'+(.13*dusk)+')'; g.fillRect(0,0,SIZE,SIZE); }
   if(n<=.02) return;
-  g.fillStyle='rgba(8,14,48,'+(.55*n)+')'; g.fillRect(0,0,SIZE,SIZE);
+  g.fillStyle='rgba(8,14,48,'+(.46*n)+')'; g.fillRect(0,0,SIZE,SIZE);
   g.save(); g.globalCompositeOperation='lighter';
   for(const [x,y,r,a] of litSpots) glow(x,y,r,'255,184,90',a*n);
   for(const c of cars) if(c.kind!=='pushcart') beam(c,n);

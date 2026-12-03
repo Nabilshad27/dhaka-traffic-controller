@@ -15,7 +15,8 @@ A browser game about running one very busy Dhaka junction. An AI officer plays w
 - Turning traffic with indicators, and a combo multiplier for keeping things calm
 - Cows on the road, waterlogging, street hawkers and rickshaw union protests
 - Quick choices: Moti bhai's tea break, a VIP phone call, settling a protest (press 1 or 2)
-- Special days (Friday, school closing, Eid eve) and a daily challenge with the same traffic for everyone
+- A day that moves from morning to night, with pop-ups for school time, office rush, Jumma, school closing and Eid shopping
+- A daily challenge with the same traffic for everyone
 - Ten badges and a downloadable score card
 
 ## How to play
