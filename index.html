@@ -170,6 +170,10 @@ aside #take{font-size:23px}
 .choice button{font-weight:800;font-size:18px;border-radius:12px;border:2px solid #0b0e11;line-height:1.2}
 .choice #c1{background:#ff3d8b;color:#fff}
 .choice #c2{background:#c6ff4d;color:#17240a}
+.choice #c3{background:#fde047;color:#2a2000}
+.choice button[hidden]{display:none}
+.choice.three .row{grid-template-columns:repeat(3,1fr)}
+.choice.three button{font-size:15px;padding:8px 4px}
 .choice .timer{height:6px;background:#2c2a55;border-radius:3px;margin-top:9px;overflow:hidden}
 .choice .timer i{display:block;height:100%;width:100%;background:#5eead4}
 .toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-160%);z-index:20;background:#fde047;color:#2a2000;font-weight:800;font-size:18px;border-radius:30px;padding:10px 22px;box-shadow:0 8px 24px rgba(0,0,0,.5);transition:transform .3s;pointer-events:none;max-width:92vw;text-align:center;visibility:hidden}
@@ -197,7 +201,7 @@ aside #take{font-size:23px}
     </div>
     <div class="choice" id="choice" role="group" aria-labelledby="ctitle">
       <b id="ctitle"></b><p id="ctext"></p>
-      <div class="row"><button id="c1"></button><button id="c2"></button></div>
+      <div class="row"><button id="c1"></button><button id="c2"></button><button id="c3"></button></div>
       <div class="timer"><i id="ctime"></i></div>
     </div>
   </div>
@@ -238,14 +242,14 @@ aside #take{font-size:23px}
       <span>Starring rickshaw · CNG · bus · and Sergeant Moti bhai</span>
     </div>
     <h3>How to play</h3>
-    <p>You are on traffic duty from morning to night. School time, office rush, Jumma and Eid shopping each change the road. Move as many vehicles as you can before the city jams.</p>
+    <p>You are on traffic duty from morning to night. Move as many vehicles as you can before the city jams.</p>
     <ol>
       <li><i aria-hidden="true">🚦</i><span><b>Control the signals</b>Tap a road, use WASD or the arrow keys, or press the signal buttons. Space stops everyone.</span></li>
       <li><i aria-hidden="true">✋</i><span><b>Clear the middle first</b>Stop all, wait, then switch. Buses and bikes push in, and crossing vehicles end up arguing.</span></li>
       <li><i aria-hidden="true">📣</i><span><b>Blow the whistle</b>Press Q or the whistle button to break up arguments. It needs time to recharge.</span></li>
       <li><i aria-hidden="true">🚑</i><span><b>Watch for trouble</b>Get ambulances through fast. Expect turning traffic, VIP closures, rain, floods and hawkers. Whistle cows off the road.</span></li>
       <li><i aria-hidden="true">🔥</i><span><b>Build a combo</b>Keep vehicles moving without an argument to multiply your score.</span></li>
-      <li><i aria-hidden="true">☕</i><span><b>Make the call</b>Tea breaks, VIP phone calls and protests need a quick answer. Tap a choice or press 1 or 2.</span></li>
+      <li><i aria-hidden="true">☕</i><span><b>Make the call</b>Tea breaks, VIP phone calls and protests need a quick answer. Tap a choice or press its number.</span></li>
       <li><i aria-hidden="true">😤</i><span><b>Mind the tension bar</b>Long waits fill it up. When it is full, you get a total jam.</span></li>
     </ol>
     <div class="row">
@@ -308,7 +312,7 @@ function reset(keepMode){
   cars=[]; bubbles=[]; signal={N:false,E:false,S:false,W:false};
   score=0; time=0; tension=0; backlog={N:0,E:0,S:0,W:0}; queue={N:[],E:[],S:[],W:[]};
   aiAxis=null; aiTimer=0; nextAmb=22; ambulanceDue=null; over=false; paused=false; nid=0;
-  streak=0; bestStreak=0; quiet=0; ambulances=0; waving=false; current=null; banners=[]; resetChaos(); loadBest();
+  streak=0; bestStreak=0; quiet=0; ambulances=0; current=null; resetChaos(); loadBest();
   if(!keepMode) ai=true;
   $('over').classList.remove('show'); $('pause').textContent='Pause';
   for(const a of APPS){ spawn(a,design()); cars[cars.length-1].s=60+chance.arrive()*160; }
@@ -445,20 +449,19 @@ function runEvents(dt){
   whistleCd=Math.max(0,whistleCd-dt); whistleFx=Math.max(0,whistleFx-dt);
   if(!vip&&time>nextVip){
     vip={a:APPS[chance.vip()*4|0],warn:5,left:12};
-    Sound.play('vip'); say(line('vipSoon')+' ('+NAMES[vip.a]+')');
-    announce('VIP movement!',NAMES[vip.a]+' road closes in 5 seconds.','#fde047');
-  } else if(vip){
+    Sound.play('vip'); say(line('vipSoon')+' ('+NAMES[vip.a]+')');  } else if(vip){
     if(vip.warn>0){ vip.warn-=dt; if(vip.warn<=0){ say(line('vipShut')+' ('+NAMES[vip.a]+')'); whistle(true); } }
     else if((vip.left-=dt)<=0){ say(line('vipOpen')); vip=null; nextVip=time+30+chance.vip()*20; }
   }
   if(rain>0){
     if((rain-=dt)<=0){ rain=0; nextRain=time+30+chance.rain()*25; say(line('dry')); startFlood(); }
-  } else if(time>nextRain){ rain=18+chance.rain()*8; Sound.play('thunder'); say(line('rain')); announce('Brishti!','Monsoon rain. Everyone drives slower.','#7dd3fc'); }
+  } else if(time>nextRain){ rain=18+chance.rain()*8; Sound.play('thunder'); say(line('rain')); }
   if(ai&&whistleCd<=0&&cars.some(c=>c.argue>0)) useWhistle();
 }
 function whistle(soft){ whistleFx=.8; Sound.play(soft?'short':'whistle'); }
 function useWhistle(){
   if(over||paused||whistleCd>0) return;
+  if(march){ say(line('motiBusy')); return; }
   const loud=cars.filter(c=>c.argue>0);
   if(!loud.length&&!(cow&&!cow.leaving)&&!hawk){ say(line('noArgue')); return; }
   loud.forEach(c=>c.argue=0);
@@ -594,7 +597,7 @@ function weather(){
 function notices(){
   const list=[];
   if(daily) list.push('DAILY CHALLENGE');
-  list.push((dayNumber()>1?'DIN '+dayNumber()+' · ':'')+phaseAt(time).clock);
+  list.push((dayNumber()>1?'DIN '+dayNumber()+' · ':'')+clockNow());
   if(vip) list.push(vip.warn>0?'VIP IN '+Math.ceil(vip.warn)+'s: '+NAMES[vip.a].toUpperCase():'VIP: '+NAMES[vip.a].toUpperCase()+' CLOSED '+Math.ceil(vip.left)+'s');
   if(rain>0) list.push('MONSOON RAIN');
   chaosNotices(list);
@@ -618,7 +621,7 @@ function draw(){
     const lift=Math.abs(b.x-MID)<90&&Math.abs(b.y-MID)<60?62:0;
     box(b.x-w/2,b.y-42-lift,w,26,13,'#fde68a'); g.fillStyle='#1a1a1a'; g.fillText(b.text,b.x,b.y-28-lift);
   }
-  drawFloaters(); drawBanner();
+  drawFloaters();
   g.font='700 14px "Baloo Da 2",sans-serif'; g.textBaseline='middle';
   box(12,12,ai?112:78,28,14,'rgba(11,14,17,.85)');
   g.fillStyle=ai?'#5aa9ff':'#4ade80'; g.textAlign='left'; g.fillText(ai?'AI ON DUTY':'YOU',26,27);
@@ -627,8 +630,8 @@ function hud(){
   $('score').textContent=score; $('time').textContent=clock(time);
   const t=$('tension'); t.style.width=tension+'%';
   t.style.background=tension<45?'#4ade80':tension<75?'#fde68a':'#ff6b6b';
-  const w=$('whistle'); w.disabled=ai||over||whistleCd>0;
-  w.textContent=ai?'Police whistle (take over first)':whistleCd>0?'Whistle ready in '+Math.ceil(whistleCd)+'s':'Police whistle (Q)';
+  const w=$('whistle'); w.disabled=ai||over||!!march||whistleCd>0;
+  w.textContent=ai?'Police whistle (take over first)':march?'Moti bhai is at the michil':whistleCd>0?'Whistle ready in '+Math.ceil(whistleCd)+'s':'Police whistle (Q)';
 }
 
 $('take').onclick=toggleMode;
@@ -652,6 +655,7 @@ $('whistle').onclick=useWhistle;
 $('daily').onclick=toggleDaily;
 $('c1').onclick=()=>pick(0);
 $('c2').onclick=()=>pick(1);
+$('c3').onclick=()=>pick(2);
 $('card').onclick=saveCard;
 function showBadges(on){
   if(on){ resumePaused=paused; setPaused(true); paintBadges(); } else setPaused(resumePaused);
@@ -691,7 +695,7 @@ addEventListener('keydown',e=>{
   if(introOpen){ if(e.key==='Escape'){ if($('badgebox').classList.contains('show')) showBadges(false); else dismissIntro(); } return; }
   if(e.target.tagName==='INPUT') return;
   if(e.ctrlKey||e.metaKey||e.altKey) return;
-  const answer={Digit1:0,Numpad1:0,Digit2:1,Numpad2:1}[e.code];
+  const answer={Digit1:0,Numpad1:0,Digit2:1,Numpad2:1,Digit3:2,Numpad3:2}[e.code];
   if(answer!==undefined){ pick(answer); return; }
   /* Physical key positions, so WASD works on any keyboard language. */
   const k={ArrowUp:'N',ArrowRight:'E',ArrowDown:'S',ArrowLeft:'W',KeyW:'N',KeyD:'E',KeyS:'S',KeyA:'W'}[e.code];
@@ -706,7 +710,7 @@ let last=performance.now(), owed=0;
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000); last=now;
   for(owed+=dt;owed>=TICK;owed-=TICK) step(TICK);
-  effects(paused?0:dt); bannerTick(paused||over?0:dt); draw(); portrait(); hud();
+  effects(paused?0:dt); draw(); portrait(); hud();
   Sound.ambience(cars.length,rain>0,!paused&&!over);
   requestAnimationFrame(loop);
 }

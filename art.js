@@ -30,13 +30,15 @@ function limb(x1,y1,x2,y2,x3,y3,col){
   dot(x3,y3,3.6,'#fff');
 }
 /* A front-facing officer, drawn around (0,0) = centre of the podium. */
-function figure(pose,t,mood,wet){
+function figure(pose,t,mood,wet,onFoot){
   const shirt=wet?'#facc15':'#eef3f8', vest=wet?'#eab308':'#b6f23c';
   const skin=mood>70?'#d9775a':'#c08560';
-  g.fillStyle='rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(3,24,22,8,0,0,7); g.fill();
-  g.fillStyle='#9ca3af'; g.beginPath(); g.ellipse(0,22,19,8,0,0,7); g.fill();
-  for(let i=0;i<6;i++){ g.fillStyle=i%2?'#f8fafc':'#dc2626'; g.fillRect(-18+i*6,16,6,6); }
-  g.fillStyle='#e5e7eb'; g.beginPath(); g.ellipse(0,16,18,6,0,0,7); g.fill();
+  g.fillStyle='rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(3,onFoot?18:24,onFoot?13:22,onFoot?5:8,0,0,7); g.fill();
+  if(!onFoot){
+    g.fillStyle='#9ca3af'; g.beginPath(); g.ellipse(0,22,19,8,0,0,7); g.fill();
+    for(let i=0;i<6;i++){ g.fillStyle=i%2?'#f8fafc':'#dc2626'; g.fillRect(-18+i*6,16,6,6); }
+    g.fillStyle='#e5e7eb'; g.beginPath(); g.ellipse(0,16,18,6,0,0,7); g.fill();
+  }
   box(-8,1,7,15,2,'#1e2a55'); box(1,1,7,15,2,'#1e2a55');
   box(-9,13,8,5,2,'#0b0e11'); box(1,13,8,5,2,'#0b0e11');
   box(-10,-17,20,20,5,shirt);
@@ -73,7 +75,7 @@ function officerPose(){
   return ns&&ew?'wild':ns?'ahead':ew?'side':'stop';
 }
 function officer(){
-  if(tea){ emptyPodium(); return; }
+  if(tea||march){ emptyPodium(!!tea); return; }
   g.save(); g.translate(MID,MID+3); g.scale(1.12,1.12);
   figure(officerPose(),time,tension,rain>0);
   g.restore();

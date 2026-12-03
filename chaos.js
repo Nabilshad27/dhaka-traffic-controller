@@ -1,9 +1,9 @@
 'use strict';
 /* Cows, floods, hawkers, tea breaks, VIP phone calls and rickshaw protests. */
-let cow, hawk, flood, tea, protest, call, choice, nextChaos, chaosBag, saved;
+let cow, hawk, flood, tea, protest, call, march, choice, nextChaos, chaosBag;
 
 function resetChaos(){
-  cow=hawk=flood=tea=protest=call=choice=null; nextChaos=24; chaosBag=[];
+  cow=hawk=flood=tea=protest=call=march=choice=null; nextChaos=24; chaosBag=[];
   paintChoice();
 }
 /* Roads nobody (except an ambulance) may enter from. */
@@ -27,9 +27,7 @@ function stalled(c,dt){
 function startFlood(){
   if(chance.rain()>.75) return;
   flood={a:APPS[chance.rain()*4|0],lane:chance.rain()<.5?0:1,t:18};
-  say(line('flood')+' ('+NAMES[flood.a]+')');
-  announce('Waterlogging!',NAMES[flood.a]+' road is under water.','#5aa9ff');
-}
+  say(line('flood')+' ('+NAMES[flood.a]+')');}
 
 /* ---------- choices ---------- */
 function ask(spec){
@@ -41,10 +39,14 @@ function paintChoice(){
   card.classList.toggle('show',!!choice);
   if(!choice) return;
   $('ctitle').textContent=choice.title; $('ctext').textContent=choice.text;
-  choice.options.forEach((o,i)=>$('c'+(i+1)).innerHTML=label(o.label,(i+1)+' · '+o.hint));
+  for(let i=0;i<3;i++){
+    const o=choice.options[i], b=$('c'+(i+1));
+    b.hidden=!o; if(o) b.innerHTML=label(o.label,(i+1)+' · '+o.hint);
+  }
+  card.classList.toggle('three',choice.options.length>2);
 }
 function pick(i){
-  if(!choice||paused||over) return;
+  if(!choice||paused||over||!choice.options[i]) return;
   const o=choice.options[i];
   choice=null; paintChoice(); Sound.play('click'); o.run();
 }
@@ -60,16 +62,12 @@ function choiceTick(dt){
 const EVENTS={
   cow(){
     cow={a:APPS[chance.chaos()*4|0],t:0,leaving:0};
-    Sound.play('moo'); say(line('cow')+' ('+NAMES[cow.a]+')');
-    announce('Goru rastay!','Cow on the '+NAMES[cow.a]+' road. Blow the whistle (Q).','#ffb454');
-  },
+    Sound.play('moo'); say(line('cow')+' ('+NAMES[cow.a]+')');  },
   hawk(){
     const queue=a=>cars.filter(c=>c.a===a&&c.s<=LINE+1).length+backlog[a];
     const a=APPS.slice().sort((p,q)=>queue(q)-queue(p))[0];
     hawk={a,d:LINE-8,t:11};
-    say(line('hawk')+' ('+NAMES[a]+')');
-    announce('Hawker alert!','Balloons at the '+NAMES[a]+' signal. Traffic slows.','#f9a8d4');
-  },
+    say(line('hawk')+' ('+NAMES[a]+')');  },
   tea(){
     const refuse=()=>{ whistleCd=Math.max(whistleCd,14); tension=Math.min(100,tension+5); say(line('teaNo')); };
     ask({title:'Cha break?',text:'Moti bhai: "Boss, ek cup cha kheye ashi?"',aiPick:1,fallback:refuse,options:[
@@ -93,16 +91,46 @@ const EVENTS={
     const a=APPS[chance.chaos()*4|0];
     protest={a,t:22};
     Sound.play('bell'); say(line('protest')+' ('+NAMES[a]+')');
-    ask({title:'Rickshaw union michil!',text:NAMES[a]+' road is blocked. Settle it fast.',aiPick:1,options:[
-      {label:'Cha khawan',hint:'-10 score, clears now',run:()=>{ score=Math.max(0,score-10); if(protest) protest.t=.8; say(line('protestPay')); }},
-      {label:'Bujhiye bolen',hint:'Free, may fail',run:()=>{
-        if(!protest) return;
-        if(chance.luck()<.6){ protest.t=2; say(line('protestTalk')); award('union'); }
-        else { protest.t+=5; tension=Math.min(100,tension+9); say(line('protestFail')); }
-      }}
-    ]});
+    askProtest(true);
   }
 };
+/* The card stays up for as long as the michil does. If talking fails, the other two answers remain. */
+function askProtest(canTalk){
+  const moti={label:'Moti bhai jan',hint:'Sure, but no whistle',run:sendMoti};
+  const pay={label:'Cha khawan',hint:'-10 score, quick',run:()=>{ score=Math.max(0,score-10); if(protest) protest.t=.8; say(line('protestPay')); }};
+  const talk={label:'Bujhiye bolen',hint:'Free, may fail',run:()=>{
+    if(!protest) return;
+    if(chance.luck()<.6){ protest.t=2; say(line('protestTalk')); award('union'); }
+    else { protest.t+=5; tension=Math.min(100,tension+9); say(line('protestFail')); askProtest(false); }
+  }};
+  ask({title:'Rickshaw union michil!',text:NAMES[protest.a]+' road is blocked. Stop it fast.',aiPick:0,t:protest.t,max:protest.t,
+    options:canTalk?[moti,talk,pay]:[moti,pay]});
+}
+/* Moti bhai leaves the podium, breaks up the michil with his whistle and walks back. */
+const MARCH={out:1.4,shout:1.4,back:1.4};
+function sendMoti(){
+  if(!protest) return;
+  tea=null;
+  march={a:protest.a,t:0,done:false};
+  protest.t=Math.max(protest.t,MARCH.out+MARCH.shout);
+  say(line('motiGoes'));
+}
+function marchTick(dt){
+  if(!march) return;
+  march.t+=dt;
+  if(!march.done&&march.t>=MARCH.out){ march.done=true; whistle(); say(line('motiShouts')); }
+  if(protest&&march.t>=MARCH.out+MARCH.shout){ protest.t=0; tension=Math.max(0,tension-4); award('union'); }
+  if(march.t>=MARCH.out+MARCH.shout+MARCH.back){ march=null; say(line('motiBack')); }
+}
+function drawMarch(){
+  const total=MARCH.out+MARCH.shout+MARCH.back;
+  const k=march.t<MARCH.out?march.t/MARCH.out:march.t<MARCH.out+MARCH.shout?1:Math.max(0,(total-march.t)/MARCH.back);
+  const [tx,ty]=along(march.a,BOX_IN+40,44);
+  const walking=k>0&&k<1, x=MID+(tx-MID)*k, y=MID+(ty-MID)*k-(walking?Math.abs(Math.sin(time*13))*4:0);
+  const pose=march.t>=MARCH.out&&k===1?'whistle':'wild';
+  g.save(); g.translate(x,y); g.scale(1.12,1.12); figure(pose,time,tension,rain>0,true); g.restore();
+  if(k===1) tag(x,y-58,'Michil bondho! Bari jan!','#fde68a');
+}
 function chaosTick(dt){
   choiceTick(dt);
   if(time>nextChaos&&!choice){
@@ -112,7 +140,7 @@ function chaosTick(dt){
     }
     const name=chaosBag.pop();
     nextChaos=time+(20+chance.chaos()*12)*(phaseAt(time).gap||1);
-    const busy={cow,hawk,tea,call,protest}[name];
+    const busy={cow,hawk,tea:tea||march,call,protest}[name];
     if(!busy&&!(name==='protest'&&vip)) EVENTS[name]();
   }
   if(cow){
@@ -134,7 +162,8 @@ function chaosTick(dt){
     if(tea.t<=0){ tea=null; if(!ai) setSignals(null); say(line('teaBack')); }
   }
   if(call&&(call.t-=dt)<=0){ call=null; aiAxis=null; aiTimer=0; setSignals(null); }
-  if(protest&&(protest.t-=dt)<=0){ protest=null; if(choice&&choice.title.startsWith('Rickshaw')){ choice=null; paintChoice(); } say(line('protestOver')); }
+  marchTick(dt);
+  if(protest&&(protest.t-=dt)<=0){ protest=null; if(choice&&choice.title.startsWith('Rickshaw')){ choice=null; paintChoice(); } if(!march) say(line('protestOver')); }
 }
 /* The whistle also sends off cows and hawkers. */
 function shoo(){
@@ -215,6 +244,7 @@ function drawChaos(){
   if(protest) drawProtest();
   if(hawk) drawHawk();
   if(cow) drawCow();
+  if(march) drawMarch();
   for(const c of cars){
     if(c.stall>0){ const p=pose(c); tag(p.x,p.y-24,'Start hoy na!','#bfe3ff'); }
     if(c.boss){ const p=pose(c); g.strokeStyle='#e5e7eb'; g.lineWidth=1.5; g.beginPath(); g.moveTo(p.x,p.y); g.lineTo(p.x,p.y-20); g.stroke(); box(p.x,p.y-20,14,9,1,'#006a4e'); dot(p.x+6,p.y-15.5,2.8,'#f42a41'); }
@@ -229,9 +259,10 @@ function chaosNotices(list){
   if(tea) list.push('CHA BREAK '+Math.ceil(tea.t)+'s');
 }
 /* While Moti bhai is away only the cup is left on the podium. */
-function emptyPodium(){
+function emptyPodium(cup){
   g.fillStyle='rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(MID+3,MID+30,25,9,0,0,7); g.fill();
   g.fillStyle='#e5e7eb'; g.beginPath(); g.ellipse(MID,MID+21,21,8,0,0,7); g.fill();
+  if(!cup) return;
   box(MID-7,MID+6,14,15,3,'#fff'); box(MID-5,MID+8,10,5,2,'#9a5b2c');
   for(let i=0;i<3;i++){ const k=(time*.8+i/3)%1; dot(MID+Math.sin(k*6+i)*4,MID+3-k*22,2+k*3,'rgba(255,255,255,'+(.5*(1-k))+')'); }
   tag(MID,MID-30,'Cha khacchi...','#fff');

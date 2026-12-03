@@ -38,7 +38,11 @@ const LINES={
   protestPay:['Cha-singara dilam, michil shesh.'],
   protestTalk:['Kotha shune shobai bari gelo.','Moti bhai neta hoye gelo.'],
   protestFail:['Bujhlo na! Michil aro boro.'],
-  protestOver:['Michil shesh. Rasta khola.']
+  protestOver:['Michil shesh. Rasta khola.'],
+  motiGoes:['Ami nije jacchi. Junction dekhen!','Darao, Moti bhai ashtese.'],
+  motiShouts:['PHWEEEP! Michil bondho, rasta charen!'],
+  motiBack:['Michil shesh. Moti bhai undefeated.','Ghame gesi, kintu rasta khola.'],
+  motiBusy:['Moti bhai michil e. Whistle pore.']
 };
 const MOODS=[
   [25,['Shob fit, boss.','Aj junction bhodro.','Cha ta ektu enjoy kori.']],

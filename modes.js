@@ -1,19 +1,26 @@
 'use strict';
 /* A day in the life of the junction, the daily challenge, badges and the score card picture. */
 const DAY_LENGTH=150;
+/* at = minutes after midnight on the junction clock. */
 const PHASES=[
-  {from:0,  id:'morning',clock:'7:30 AM', title:'Shubho Shokal!',      sub:'The roads are calm. Warm up.',               color:'#fde047',rate:1},
-  {from:15, id:'school', clock:'8:00 AM', title:'School er time!',     sub:'Rickshaws full of school kids.',             color:'#5eead4',rate:1.05,extra:{rickshaw:.25}},
-  {from:38, id:'office', clock:'9:30 AM', title:'Office rush!',        sub:'Everyone is late. Buses and cars pour in.',  color:'#5aa9ff',rate:1.12,extra:{bus:.07,car:.1,bike:.08}},
-  {from:58, id:'jumma',  clock:'1:00 PM', title:'Jumma time',          sub:'Quiet roads... for now.',                    color:'#c6ff4d',rate:.6,
-    wave:{after:15,rate:1.9,title:'Jumma shesh!',sub:'Everyone is back on the road at once.'}},
-  {from:80, id:'chhuti', clock:'4:00 PM', title:'School chutir time!', sub:'The rickshaw flood has started.',            color:'#ffb454',rate:1.15,extra:{rickshaw:.3,bus:.05}},
-  {from:102,id:'eid',    clock:'7:00 PM', title:'Eid shopping rush!',  sub:'The market is packed. Watch out for cows.',  color:'#ff7ab0',rate:1.2,gap:.75,cows:true,extra:{pushcart:.08,cng:.05}},
-  {from:130,id:'night',  clock:'11:30 PM',title:'Raat hoye gelo',      sub:'Fewer vehicles. Take a breath.',             color:'#a78bfa',rate:.8}
+  {from:0,  id:'morning',at:450, rate:1},
+  {from:15, id:'school', at:480, rate:1.05,extra:{rickshaw:.25}},
+  {from:38, id:'office', at:570, rate:1.12,extra:{bus:.07,car:.1,bike:.08}},
+  {from:60, id:'noon',   at:750, rate:.85},
+  {from:80, id:'chhuti', at:960, rate:1.15,extra:{rickshaw:.3,bus:.05}},
+  {from:102,id:'eid',    at:1140,rate:1.2,gap:.75,cows:true,extra:{pushcart:.08,cng:.05}},
+  {from:130,id:'night',  at:1410,rate:.8}
 ];
 const phaseAt=t=>PHASES.filter(p=>t%DAY_LENGTH>=p.from).pop();
 const dayNumber=()=>Math.floor(time/DAY_LENGTH)+1;
-let daily=false, current=null, waving=false;
+/* The clock runs smoothly from one part of the day to the next, in five minute steps. */
+function clockNow(){
+  const t=time%DAY_LENGTH, i=PHASES.indexOf(phaseAt(time)), p=PHASES[i];
+  const next=PHASES[i+1]||{from:DAY_LENGTH,at:PHASES[0].at+1440};
+  const mins=Math.floor((p.at+(next.at-p.at)*(t-p.from)/(next.from-p.from))/5)*5%1440;
+  return (Math.floor(mins/60)%12||12)+':'+String(mins%60).padStart(2,'0')+(mins<720?' AM':' PM');
+}
+let daily=false, current=null;
 
 /* Separate random streams, so everyone playing today's challenge gets the same traffic. */
 let chance={};
@@ -26,51 +33,15 @@ function seedRun(){
   chance={};
   ['arrive','ambulance','vip','rain','chaos','luck'].forEach((k,i)=>chance[k]=mulberry(base+i*7919));
 }
-/* Moves the day along, announcing each new part of it. Returns how busy the roads are. */
+/* Moves the day along quietly; only the clock shows it. Returns how busy the roads are. */
 function dayTick(){
   const p=phaseAt(time);
   if(p!==current){
     if(current&&current.id==='eid') award('eid');
-    current=p; waving=false;
-    announce(p.title,p.sub,p.color,(dayNumber()>1?'Din '+dayNumber()+' · ':'')+p.clock);
-    if(time>1){ say(p.title+' '+p.sub); Sound.play('ping'); }
+    current=p;
     if(p.cows){ chaosBag.push('cow'); nextChaos=Math.min(nextChaos,time+5); }
   }
-  if(p.wave&&time%DAY_LENGTH>=p.from+p.wave.after){
-    if(!waving){ waving=true; announce(p.wave.title,p.wave.sub,p.color,p.clock); say(p.wave.title+' '+p.wave.sub); Sound.play('ping'); }
-    return p.wave.rate;
-  }
   return p.rate;
-}
-
-/* ---------- pop-up announcements ---------- */
-let banners=[];
-function announce(title,sub,color,tag){
-  banners.push({title,sub,color,tag,t:3.2,len:3.2});
-  if(banners.length>2) banners.splice(1,banners.length-2);
-}
-function bannerTick(dt){
-  if(!banners.length) return;
-  /* hurry up when another one is waiting */
-  if((banners[0].t-=dt*(banners.length>1?1.7:1))<=0) banners.shift();
-}
-function drawBanner(){
-  const b=banners[0]; if(!b) return;
-  const k=Math.max(0,Math.min(1,(b.len-b.t)/.22,b.t/.22));
-  g.save(); g.globalAlpha=k; g.translate(MID,150-(1-k)*34); g.textAlign='center'; g.textBaseline='middle';
-  g.font='400 30px Bungee,"Baloo Da 2",cursive'; const wide=g.measureText(b.title).width;
-  g.font='700 17px "Baloo Da 2",sans-serif';
-  const w=Math.min(SIZE-40,Math.max(wide,g.measureText(b.sub).width,300)+56);
-  box(-w/2+5,-44+7,w,100,20,'rgba(0,0,0,.4)');
-  box(-w/2,-44,w,100,20,'rgba(18,16,58,.96)');
-  g.strokeStyle=b.color; g.lineWidth=4; g.beginPath(); g.roundRect(-w/2,-44,w,100,20); g.stroke();
-  g.font='400 30px Bungee,"Baloo Da 2",cursive'; g.fillStyle=b.color; g.fillText(b.title,0,-5,w-30);
-  g.font='700 17px "Baloo Da 2",sans-serif'; g.fillStyle='#fff'; g.fillText(b.sub,0,31,w-30);
-  if(b.tag){
-    g.font='800 15px "Baloo Da 2",sans-serif'; const tw=g.measureText(b.tag).width+26;
-    box(-tw/2,-57,tw,26,13,b.color); g.fillStyle='#12103a'; g.fillText(b.tag,0,-43);
-  }
-  g.restore();
 }
 
 /* ---------- badges ---------- */
@@ -78,7 +49,7 @@ const BADGES=[
   ['ambulance','🚑','Ambulance Hero','Get 3 ambulances through quickly in one shift'],
   ['combo','🔥','Ki Control, Mama','Reach a 40 vehicle streak'],
   ['cow','🐄','Goru Bondhu','Whistle a cow off the road'],
-  ['union','🤝','Union Leader','Talk a rickshaw michil into leaving'],
+  ['union','🤝','Union Leader','End a rickshaw michil by talking or sending Moti bhai'],
   ['brave','📞','Shahoshi Sergeant','Refuse Boro sir and get away with it'],
   ['clean','🕊️','Shanti Junction','Go 60 seconds without an argument'],
   ['marathon','⏱️','Jam er Baba','Last 3 minutes in one shift'],
@@ -131,7 +102,7 @@ function scoreCard(){
   text(rank[1].toUpperCase(),760,70,'#fde047','Bungee,cursive','#4c1d95');
   text(String(score),905,170,'#fff','Bungee,cursive','#ff3d8b');
   text('points in '+clock(time)+' · best streak '+bestStreak,1030,40,'#e9fffb');
-  text((daily?'Daily challenge '+today():level+' shift')+' · jammed at '+phaseAt(time).clock+', day '+dayNumber(),1090,36,'#f9a8d4');
+  text((daily?'Daily challenge '+today():level+' shift')+' · jammed at '+clockNow()+', day '+dayNumber(),1090,36,'#f9a8d4');
   text(rank[2],1165,38,'#99f6e4');
   g=main;
   return c;
