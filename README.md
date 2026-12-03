@@ -37,7 +37,7 @@ A browser game about running Mohakhali, one very busy Dhaka junction. An AI offi
 | Q | Police whistle |
 | T | Take over from Moti bhai, or hand the junction back |
 
-Let crossing traffic clear the middle before switching. If city tension fills up, the junction jams.
+Let crossing traffic clear the middle before switching. If city tension fills up, the junction jams. Queues, long waits and arguments push it up; it falls faster the fewer vehicles are held up, and emptying a busy road takes a chunk off.
 
 ## Run it
 

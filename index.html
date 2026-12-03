@@ -195,6 +195,9 @@ aside #take{font-size:23px}
 #leaders{background:#b45309;border-color:#fbbf24}
 .intro .sheet h4{font-family:Bungee,"Baloo Da 2",cursive;font-weight:400;font-size:15px;color:#f9a8d4;margin-top:14px}
 #badgebar{background:#c6ff4d}
+#trend{font-style:normal;margin-left:6px}
+#trend.down{color:#4ade80}
+#trend.up{color:#ff8f8f}
 #outfits{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 #outfits button{display:flex;flex-direction:column;align-items:center;border-width:2px;border-radius:14px;padding:6px 4px 8px;line-height:1.2}
 #outfits button.sel{border-color:#c6ff4d;background:#233017}
@@ -396,7 +399,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
       <div><b id="time">0:00</b><span class="label">Time</span></div>
       <div><b id="best">0</b><span class="label">Your best</span></div>
     </div>
-    <div class="card tensioncard"><span class="label">City tension</span><div class="bar"><i id="tension"></i></div></div>
+    <div class="card tensioncard"><span class="label">City tension <em id="trend"></em></span><div class="bar"><i id="tension"></i></div></div>
     <div class="card levelcard"><span class="label">Difficulty (starts a new shift)</span>
       <div class="levels"><button data-l="easy">Easy</button><button data-l="normal">Normal</button><button data-l="hard">Hard</button></div>    </div>
     <div class="extras"><button id="daily">Daily challenge</button><button id="badges">Badges</button><button id="leaders">Leaderboard</button><button id="practice">Practice</button><button id="help">How to play</button></div>
@@ -432,7 +435,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
       <li><i aria-hidden="true">📣</i><span><b>Blow the whistle</b>Press Q or the whistle button to break up arguments, shoo cows and hawkers, or send Moti bhai to a michil. It needs time to recharge.</span></li>      <li><i aria-hidden="true">🚑</i><span><b>Watch for trouble</b>Get ambulances through fast. Fire engines also need both crossing roads red. Expect turning traffic, VIP closures, rain, floods and hawkers. Whistle cows off the road.</span></li>
       <li><i aria-hidden="true">🔥</i><span><b>Build a combo</b>Keep vehicles moving without an argument to multiply your score.</span></li>
       <li><i aria-hidden="true">☕</i><span><b>Make the call</b>Tea breaks, VIP phone calls and protests need a quick answer. Tap a choice or press its number. The road slows while you decide.</span></li>
-      <li><i aria-hidden="true">😤</i><span><b>Mind the tension bar</b>Long waits fill it up. When it is full, you get a total jam.</span></li>
+      <li><i aria-hidden="true">😤</i><span><b>Mind the tension bar</b>Queues and arguments fill it. Keep traffic moving and empty a busy road to cool it down. When it is full, you get a total jam.</span></li>
     </ol>
     <div class="row">
       <button class="primary" id="start">Start playing</button>
@@ -506,12 +509,45 @@ function buzz(pattern){ if(!ai&&Sound.sfxOn&&touch()&&navigator.vibrate) try{ na
 let cartTalk=0, panicked=false;
 let cars, signal, score, time, tension, backlog, ai, aiAxis, aiTimer, over=false, paused=false, nextAmb, bubbles, nid=0;
 let best=0, honkWait=0, sirenWait=0, msgTimer=0, since=0;
-/* base: vehicles per second at the start. ramp: how fast that grows. stress: how quickly waiting fills the tension bar. */
+/* base: vehicles per second at the start. ramp: how fast that grows. stress: how strongly stuck traffic heats the city. */
 const LEVELS={easy:{base:.33,ramp:.0034,stress:.44},normal:{base:.43,ramp:.0053,stress:.6},hard:{base:.65,ramp:.0104,stress:.9}};
 /* Moti bhai goes gently on a new shift: tension builds at about half strength at first, full after three minutes. */
 const warmup=()=>Math.min(1,.5+time/360);
 let level='normal', vip, nextVip, rain, nextRain, whistleCd, whistleFx;
 const WHISTLE_WAIT=8; /* seconds to get your breath back */
+/* City tension. Stuck traffic heats it and open roads cool it: the fewer vehicles held up, the faster it falls.
+   heat: share of the pressure that counts. fall: cooling that never stops. relief: extra cooling with nobody held up,
+   gone once crowd vehicles are stuck. climb: the fastest it may rise on each level, arguments aside.
+   jolt: added by one argument. pass: taken off by each vehicle that gets through. full: a queue this long, once emptied, takes cleared off at once. */
+const CITY={heat:.75,fall:1,relief:4,crowd:22,climb:{easy:1,normal:1.3,hard:1.9},jolt:5,pass:.12,full:5,cleared:5};
+let trend=0, longest={N:0,E:0,S:0,W:0};
+/* vehicles held up on one road, in view and out of it */
+const heldUp=a=>cars.filter(c=>c.a===a&&c.s<=LINE+.01&&c.wait>1.5).length+backlog[a];
+function cityTension(dt){
+  let push=0, stuck=0;
+  for(const c of cars){
+    if(emergency(c)&&c.wait>2) push+=c.kind==='fire'?3:2.5;
+    else if(c.wait>13){ push+=.5; stuck+=2; } /* a long wait also stops the city cooling */
+  }
+  for(const a of APPS){
+    const share=blocked(a)?.4:1, held=heldUp(a);
+    push+=Math.min(backlog[a],12)*.22*share;
+    stuck+=Math.min(held,16)*share;
+    if(held>0) longest[a]=Math.max(longest[a],held);
+    else if(longest[a]>0){
+      if(longest[a]>=CITY.full&&tension>8&&!tutorial){
+        tension-=CITY.cleared;
+        const at={N:[MID+53,BOX_IN-60],S:[MID-53,BOX_OUT+60],W:[BOX_IN-80,MID-53],E:[BOX_OUT+80,MID+53]}[a];
+        pop(at[0],at[1],'Rasta clear!','#4ade80');
+      }
+      longest[a]=0;
+    }
+  }
+  const cooling=CITY.fall+CITY.relief*Math.max(0,1-stuck/CITY.crowd);
+  const change=Math.min(CITY.climb[level],push*LEVELS[level].stress*warmup()*CITY.heat-cooling);
+  trend+=(change-trend)*Math.min(1,dt*2);
+  tension=Math.max(0,Math.min(100,tension+change*dt));
+}
 const bestKey=()=>daily?'dtc-daily-'+today():level==='normal'?'dtc-best':'dtc-best-'+level;
 function loadBest(){ best=0; try{best=+localStorage.getItem(bestKey())||0}catch(e){} }
 const closed=a=>!!vip&&vip.a===a&&vip.warn<=0;
@@ -523,7 +559,7 @@ function reset(keepMode){
   fireDue=null; nextFire=75;
   vip=null; nextVip=60; rain=0; nextRain=40; whistleCd=0; whistleFx=0; floaters=[]; shake=0;
   cars=[]; bubbles=[]; signal={N:false,E:false,S:false,W:false};
-  score=0; time=0; tension=0; backlog={N:0,E:0,S:0,W:0}; queue={N:[],E:[],S:[],W:[]};
+  score=0; time=0; tension=0; trend=0; longest={N:0,E:0,S:0,W:0}; backlog={N:0,E:0,S:0,W:0}; queue={N:[],E:[],S:[],W:[]};
   aiAxis=null; aiTimer=0; nextAmb=22; ambulanceDue=null; over=false; paused=false; nid=0;
   streak=0; bestStreak=0; quiet=0; ambulances=0; since=0; current=null; banners=[]; resetChaos(); loadBest();
   if(!keepMode) ai=true;
@@ -633,7 +669,7 @@ function step(dt){
       p.met.add(q.id); q.met.add(p.id);
       const row=rain>0?3.4:2.6;
       p.argue=Math.max(p.argue,row); q.argue=Math.max(q.argue,row);
-      tension+=7*warmup(); breakStreak();
+      tension+=CITY.jolt*warmup(); breakStreak();
       bubbles.push({x:(A.x+A.w/2+B.x+B.w/2)/2,y:(A.y+A.h/2+B.y+B.h/2)/2,t:2.2,text:line('shout')});
       Sound.play('argue'); buzz(90); shake=.35; say(line('argue'));
     }
@@ -641,7 +677,7 @@ function step(dt){
   for(const c of cars) if(c.turn) finishTurn(c);
   cars=cars.filter(c=>{
     if(c.s-c.len<SIZE) return true;
-    cheer(); score+=multiplier(); tension-=.35;
+    cheer(); score+=multiplier(); tension-=CITY.pass;
     if(!ai&&!tutorial) lifetime.cars++;
     if(tutorial){ tutorial.passed++; tutorial.out[c.kind]=true; }
     if(c.boss){ score+=15; pop(MID,MID-96,'+15 Boro sir','#fde047'); }
@@ -656,13 +692,7 @@ function step(dt){
     return false;
   });
 
-  let push=0;
-  for(const c of cars){
-    if(emergency(c)&&c.wait>2) push+=c.kind==='fire'?3:2.5;
-    else if(c.wait>13) push+=.2;
-  }
-  for(const a of APPS) push+=Math.min(backlog[a],12)*.22*(blocked(a)?.4:1);
-  tension=Math.max(0,Math.min(100,tension+(push*L.stress*warmup()-1.5)*dt));
+  cityTension(dt);
   honkWait-=dt;
   if(honkWait<=0&&cars.length){ Sound.play(HORNS[cars[Math.random()*cars.length|0].kind]); honkWait=Math.max(.35,2.4-tension/45)+Math.random()*1.2; }
   sirenWait-=dt;
@@ -904,6 +934,8 @@ function draw(){
 }
 function hud(){
   $('score').textContent=score; $('time').textContent=clock(time-since);
+  const way=over||tension<1?'':trend<-.4?'down':trend>.25?'up':'', arrow=$('trend');
+  if(arrow.className!==way){ arrow.className=way; arrow.textContent=way==='down'?'▼ calming':way==='up'?'▲ rising':''; }
   const t=$('tension'); t.style.width=tension+'%';
   t.style.background=tension<45?'#4ade80':tension<75?'#fde68a':'#ff6b6b';
   const w=$('whistle'); w.disabled=ai||over||!!march||whistleCd>0;
