@@ -13,7 +13,7 @@ A browser game about running one very busy Dhaka junction. An AI officer plays w
 - Sound effects and background music generated in the browser, with a volume slider
 - Evening lighting, shopfronts with Bangla signs and pedestrians
 - Turning traffic with indicators, and a combo multiplier for keeping things calm
-- Cows on the road, waterlogging, street hawkers and rickshaw union protests
+- Cows on the road, waterlogging, street hawkers and rickshaw union protests, with pop-up warnings
 - Quick choices: Moti bhai's tea break, a VIP phone call, and a protest he can go and stop himself (press 1, 2 or 3)
 - A day that moves from morning to night on the junction clock, with traffic changing as it goes
 - A daily challenge with the same traffic for everyone
@@ -26,6 +26,7 @@ A browser game about running one very busy Dhaka junction. An AI officer plays w
 | Tap a road, WASD or arrow keys | Switch that road's signal (W north, A west, S south, D east) |
 | Space | Stop all roads |
 | Q | Police whistle |
+| T | Take over from Moti bhai, or hand the junction back |
 
 Let crossing traffic clear the middle before switching. If city tension fills up, the junction jams.
 

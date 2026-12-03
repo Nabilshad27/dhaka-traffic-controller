@@ -244,10 +244,9 @@ aside #take{font-size:23px}
     <h3>How to play</h3>
     <p>You are on traffic duty from morning to night. Move as many vehicles as you can before the city jams.</p>
     <ol>
-      <li><i aria-hidden="true">🚦</i><span><b>Control the signals</b>Tap a road, use WASD or the arrow keys, or press the signal buttons. Space stops everyone.</span></li>
+      <li><i aria-hidden="true">🚦</i><span><b>Control the signals</b>Tap a road, use WASD or the arrow keys, or press the signal buttons. Space stops everyone. T takes over from Moti bhai any time.</span></li>
       <li><i aria-hidden="true">✋</i><span><b>Clear the middle first</b>Stop all, wait, then switch. Buses and bikes push in, and crossing vehicles end up arguing.</span></li>
-      <li><i aria-hidden="true">📣</i><span><b>Blow the whistle</b>Press Q or the whistle button to break up arguments. It needs time to recharge.</span></li>
-      <li><i aria-hidden="true">🚑</i><span><b>Watch for trouble</b>Get ambulances through fast. Expect turning traffic, VIP closures, rain, floods and hawkers. Whistle cows off the road.</span></li>
+      <li><i aria-hidden="true">📣</i><span><b>Blow the whistle</b>Press Q or the whistle button to break up arguments, shoo cows and hawkers, or send Moti bhai to a michil. It needs time to recharge.</span></li>      <li><i aria-hidden="true">🚑</i><span><b>Watch for trouble</b>Get ambulances through fast. Expect turning traffic, VIP closures, rain, floods and hawkers. Whistle cows off the road.</span></li>
       <li><i aria-hidden="true">🔥</i><span><b>Build a combo</b>Keep vehicles moving without an argument to multiply your score.</span></li>
       <li><i aria-hidden="true">☕</i><span><b>Make the call</b>Tea breaks, VIP phone calls and protests need a quick answer. Tap a choice or press its number.</span></li>
       <li><i aria-hidden="true">😤</i><span><b>Mind the tension bar</b>Long waits fill it up. When it is full, you get a total jam.</span></li>
@@ -297,7 +296,7 @@ const KINDS={
 const label=(main,hint)=>main+'<small>'+hint+'</small>';
 let cartTalk=0, panicked=false;
 let cars, signal, score, time, tension, backlog, ai, aiAxis, aiTimer, over=false, paused=false, nextAmb, bubbles, nid=0;
-let best=0, honkWait=0, sirenWait=0, msgTimer=0;
+let best=0, honkWait=0, sirenWait=0, msgTimer=0, since=0;
 const LEVELS={easy:{base:.45,ramp:.0063,stress:.58},normal:{base:.58,ramp:.0098,stress:.82},hard:{base:.8,ramp:.0148,stress:1.05}};
 let level='normal', vip, nextVip, rain, nextRain, whistleCd, whistleFx;
 const bestKey=()=>daily?'dtc-daily-'+today():level==='normal'?'dtc-best':'dtc-best-'+level;
@@ -312,7 +311,7 @@ function reset(keepMode){
   cars=[]; bubbles=[]; signal={N:false,E:false,S:false,W:false};
   score=0; time=0; tension=0; backlog={N:0,E:0,S:0,W:0}; queue={N:[],E:[],S:[],W:[]};
   aiAxis=null; aiTimer=0; nextAmb=22; ambulanceDue=null; over=false; paused=false; nid=0;
-  streak=0; bestStreak=0; quiet=0; ambulances=0; current=null; resetChaos(); loadBest();
+  streak=0; bestStreak=0; quiet=0; ambulances=0; since=0; current=null; banners=[]; resetChaos(); loadBest();
   if(!keepMode) ai=true;
   $('over').classList.remove('show'); $('pause').textContent='Pause';
   for(const a of APPS){ spawn(a,design()); cars[cars.length-1].s=60+chance.arrive()*160; }
@@ -449,27 +448,37 @@ function runEvents(dt){
   whistleCd=Math.max(0,whistleCd-dt); whistleFx=Math.max(0,whistleFx-dt);
   if(!vip&&time>nextVip){
     vip={a:APPS[chance.vip()*4|0],warn:5,left:12};
-    Sound.play('vip'); say(line('vipSoon')+' ('+NAMES[vip.a]+')');  } else if(vip){
+    Sound.play('vip'); say(line('vipSoon')+' ('+NAMES[vip.a]+')');
+    announce('VIP movement!',NAMES[vip.a]+' road closes in 5 seconds.','#fde047');
+  } else if(vip){
     if(vip.warn>0){ vip.warn-=dt; if(vip.warn<=0){ say(line('vipShut')+' ('+NAMES[vip.a]+')'); whistle(true); } }
     else if((vip.left-=dt)<=0){ say(line('vipOpen')); vip=null; nextVip=time+30+chance.vip()*20; }
   }
   if(rain>0){
     if((rain-=dt)<=0){ rain=0; nextRain=time+30+chance.rain()*25; say(line('dry')); startFlood(); }
-  } else if(time>nextRain){ rain=18+chance.rain()*8; Sound.play('thunder'); say(line('rain')); }
-  if(ai&&whistleCd<=0&&cars.some(c=>c.argue>0)) useWhistle();
+  } else if(time>nextRain){ rain=18+chance.rain()*8; Sound.play('thunder'); say(line('rain')); announce('Brishti!','Monsoon rain. Everyone drives slower.','#7dd3fc'); }
+  if(ai&&!march&&whistleCd<=0&&cars.some(c=>c.argue>0)) useWhistle();
 }
 function whistle(soft){ whistleFx=.8; Sound.play(soft?'short':'whistle'); }
 function useWhistle(){
-  if(over||paused||whistleCd>0) return;
-  if(march){ say(line('motiBusy')); return; }
+  if(over||paused) return;
+  if(march){ say(line('motiBusy')); note('Moti bhai is busy'); return; }
+  if(whistleCd>0){ note('Whistle ready in '+Math.ceil(whistleCd)+'s'); return; }
   const loud=cars.filter(c=>c.argue>0);
-  if(!loud.length&&!(cow&&!cow.leaving)&&!hawk){ say(line('noArgue')); return; }
+  if(!loud.length&&!(cow&&!cow.leaving)&&!hawk){
+    /* nothing else to shout at: a michil gets Moti bhai in person */
+    if(protest){ if(choice&&choice.title.startsWith('Rickshaw')){ choice=null; paintChoice(); } sendMoti(); }
+    else { say(line('noArgue')); note('Nothing to whistle at'); }
+    return;
+  }
   loud.forEach(c=>c.argue=0);
   tension=Math.max(0,tension-6); whistleCd=18; whistle();
   bubbles=[{x:MID,y:MID,t:1.4,text:line('bubble')}];
   say(line('whistle'));
   shoo();
 }
+/* A short line on the junction saying why nothing happened. */
+function note(text){ floaters=floaters.filter(f=>!f.note); pop(MID,MID-64,text,'#fde68a'); floaters[floaters.length-1].note=true; }
 function demand(ax){
   let d=0;
   for(const c of cars) if(axis(c.a)===ax&&c.s<=LINE+.01&&(!blocked(c.a)||c.kind==='ambulance')) d+=1+c.wait*.18+(c.kind==='ambulance'?60:0);
@@ -492,19 +501,33 @@ function runAI(dt){
   if(urgent||tired||aiTimer>14){ aiAxis=null; aiTimer=0; setSignals(null); }
 }
 
-function toggleMode(){ ai=!ai; reset(true); }
-function manual(){ if(ai){ ai=false; reset(true); } }
-const locked=()=>{ if(!ai&&call){ say('Boro sir er gari age! Lights locked.'); return true; } return false; };
+/* Take the junction from Moti bhai in the middle of his shift. The road stays; your score and time start at zero. */
+function takeOver(){
+  if(over||daily){ ai=false; reset(true); return; }
+  ai=false; since=time; score=0; streak=0; bestStreak=0; quiet=0; ambulances=0; floaters=[];
+  if(choice) choice.age=0;
+  loadBest(); say(line('youStart')); pop(MID,MID-96,'Duty apnar!','#4ade80'); Sound.play('bell'); ui();
+}
+function handBack(){
+  if(over||daily){ ai=true; reset(true); return; }
+  if(score>best){ best=score; try{localStorage.setItem(bestKey(),best)}catch(e){} }
+  ai=true; aiAxis=null; aiTimer=0; if(!call) setSignals(null);
+  if(choice) choice.age=0;
+  say(line('aiStart')); Sound.play('bell'); ui();
+}
+function toggleMode(){ if(ai) takeOver(); else handBack(); }
+function manual(){ if(ai) takeOver(); }
+const locked=()=>{ if(call){ say('Boro sir er gari age! Lights locked.'); note('Lights locked'); return true; } return false; };
 function flip(a){
-  if(over||locked()) return; manual(); signal[a]=!signal[a]; Sound.play('click'); paintPad();
+  if(over) return; manual(); if(locked()) return; signal[a]=!signal[a]; Sound.play('click'); paintPad();
   if(signal[a]&&crossInBox(axis(a))) say(line('middle'));
 }
 function pair(ax){
-  if(over||locked()) return; manual(); setSignals(ax); Sound.play('click');
+  if(over) return; manual(); if(locked()) return; setSignals(ax); Sound.play('click');
   if(ax===null) say(line('allStop')); else if(crossInBox(ax)) say(line('middle'));
 }
 function ui(){
-  $('take').innerHTML=ai?label('Duty nin','Take over from the AI'):label('AI Moti bhai ke den','Hand back to the AI');
+  $('take').innerHTML=ai?label('Duty nin','Take over from Moti bhai (T)'):label('Moti bhai ke den','Hand back to the AI (T)');
   $('best').textContent=best; paintPad();
   document.querySelectorAll('[data-l]').forEach(b=>{
     const on=b.dataset.l===level; b.className=on?'sel':''; b.setAttribute('aria-pressed',on);
@@ -531,7 +554,7 @@ function end(){
   if(record){ best=score; try{localStorage.setItem(bestKey(),best)}catch(e){} }
   if(daily) award('daily');
   choice=null; paintChoice();
-  $('final').textContent=(ai?'The AI officer':'You')+' scored '+score+' in '+clock(time)+'. Best streak '+bestStreak+'.'+(record?' New best!':'');
+  $('final').textContent=(ai?'The AI officer':'You')+' scored '+score+' in '+clock(time-since)+'. Best streak '+bestStreak+'.'+(record?' New best!':'');
   const rank=rankFor(score,level);
   $('rank').textContent=(ai?'AI rank: ':'Apnar rank: ')+rank[1];
   $('quip').textContent=line('jam')+' '+rank[2];
@@ -621,17 +644,18 @@ function draw(){
     const lift=Math.abs(b.x-MID)<90&&Math.abs(b.y-MID)<60?62:0;
     box(b.x-w/2,b.y-42-lift,w,26,13,'#fde68a'); g.fillStyle='#1a1a1a'; g.fillText(b.text,b.x,b.y-28-lift);
   }
-  drawFloaters();
+  drawFloaters(); drawBanner();
   g.font='700 14px "Baloo Da 2",sans-serif'; g.textBaseline='middle';
   box(12,12,ai?112:78,28,14,'rgba(11,14,17,.85)');
   g.fillStyle=ai?'#5aa9ff':'#4ade80'; g.textAlign='left'; g.fillText(ai?'AI ON DUTY':'YOU',26,27);
 }
 function hud(){
-  $('score').textContent=score; $('time').textContent=clock(time);
+  $('score').textContent=score; $('time').textContent=clock(time-since);
   const t=$('tension'); t.style.width=tension+'%';
   t.style.background=tension<45?'#4ade80':tension<75?'#fde68a':'#ff6b6b';
   const w=$('whistle'); w.disabled=ai||over||!!march||whistleCd>0;
-  w.textContent=ai?'Police whistle (take over first)':march?'Moti bhai is at the michil':whistleCd>0?'Whistle ready in '+Math.ceil(whistleCd)+'s':'Police whistle (Q)';
+  const says=ai?'Police whistle (take over first)':march?'Moti bhai is at the michil':whistleCd>0?'Whistle ready in '+Math.ceil(whistleCd)+'s':'Police whistle (Q)';
+  if(w.textContent!==says) w.textContent=says;
 }
 
 $('take').onclick=toggleMode;
@@ -693,16 +717,23 @@ $('watch').onclick=dismissIntro;
 $('help').onclick=()=>openIntro(false);
 addEventListener('keydown',e=>{
   if(introOpen){ if(e.key==='Escape'){ if($('badgebox').classList.contains('show')) showBadges(false); else dismissIntro(); } return; }
-  if(e.target.tagName==='INPUT') return;
+  /* a focused volume slider keeps its arrow keys; everything else still plays the game */
+  if(e.target.tagName==='INPUT'&&e.code.startsWith('Arrow')) return;
   if(e.ctrlKey||e.metaKey||e.altKey) return;
+  if(e.code==='KeyT'){ if(!e.repeat) toggleMode(); return; }
   const answer={Digit1:0,Numpad1:0,Digit2:1,Numpad2:1,Digit3:2,Numpad3:2}[e.code];
   if(answer!==undefined){ pick(answer); return; }
   /* Physical key positions, so WASD works on any keyboard language. */
   const k={ArrowUp:'N',ArrowRight:'E',ArrowDown:'S',ArrowLeft:'W',KeyW:'N',KeyD:'E',KeyS:'S',KeyA:'W'}[e.code];
   if(k){ e.preventDefault(); if(!e.repeat) flip(k); }
-  else if(e.code==='KeyQ'&&!ai){ useWhistle(); }
+  else if(e.code==='KeyQ'){ if(ai) note('Take over first (T)'); else useWhistle(); }
   else if(e.code==='Space'&&e.target.tagName!=='BUTTON'){ e.preventDefault(); pair(null); }
 });
+
+/* A mouse or finger click must not leave a button or the slider holding the keyboard,
+   or Space would press it again instead of stopping the roads. Keyboard users keep their focus. */
+addEventListener('click',e=>{ const b=e.target.closest('button'); if(b&&e.detail>0&&!introOpen) b.blur(); });
+$('vol').addEventListener('pointerup',()=>$('vol').blur());
 
 /* The rules advance in fixed ticks, so the daily challenge plays the same on every screen. */
 const TICK=1/60;
@@ -710,7 +741,7 @@ let last=performance.now(), owed=0;
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000); last=now;
   for(owed+=dt;owed>=TICK;owed-=TICK) step(TICK);
-  effects(paused?0:dt); draw(); portrait(); hud();
+  effects(paused?0:dt); bannerTick(paused||over?0:dt); draw(); portrait(); hud();
   Sound.ambience(cars.length,rain>0,!paused&&!over);
   requestAnimationFrame(loop);
 }

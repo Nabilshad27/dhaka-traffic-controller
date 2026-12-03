@@ -27,7 +27,9 @@ function stalled(c,dt){
 function startFlood(){
   if(chance.rain()>.75) return;
   flood={a:APPS[chance.rain()*4|0],lane:chance.rain()<.5?0:1,t:18};
-  say(line('flood')+' ('+NAMES[flood.a]+')');}
+  say(line('flood')+' ('+NAMES[flood.a]+')');
+  announce('Waterlogging!',NAMES[flood.a]+' road is under water.','#5aa9ff');
+}
 
 /* ---------- choices ---------- */
 function ask(spec){
@@ -62,12 +64,16 @@ function choiceTick(dt){
 const EVENTS={
   cow(){
     cow={a:APPS[chance.chaos()*4|0],t:0,leaving:0};
-    Sound.play('moo'); say(line('cow')+' ('+NAMES[cow.a]+')');  },
+    Sound.play('moo'); say(line('cow')+' ('+NAMES[cow.a]+')');
+    announce('Goru rastay!','Cow on the '+NAMES[cow.a]+' road. Blow the whistle (Q).','#ffb454');
+  },
   hawk(){
     const queue=a=>cars.filter(c=>c.a===a&&c.s<=LINE+1).length+backlog[a];
     const a=APPS.slice().sort((p,q)=>queue(q)-queue(p))[0];
     hawk={a,d:LINE-8,t:11};
-    say(line('hawk')+' ('+NAMES[a]+')');  },
+    say(line('hawk')+' ('+NAMES[a]+')');
+    announce('Hawker alert!','Balloons at the '+NAMES[a]+' signal. Traffic slows.','#f9a8d4');
+  },
   tea(){
     const refuse=()=>{ whistleCd=Math.max(whistleCd,14); tension=Math.min(100,tension+5); say(line('teaNo')); };
     ask({title:'Cha break?',text:'Moti bhai: "Boss, ek cup cha kheye ashi?"',aiPick:1,fallback:refuse,options:[
@@ -109,8 +115,8 @@ function askProtest(canTalk){
 /* Moti bhai leaves the podium, breaks up the michil with his whistle and walks back. */
 const MARCH={out:1.4,shout:1.4,back:1.4};
 function sendMoti(){
-  if(!protest) return;
-  tea=null;
+  if(!protest||march) return;
+  if(tea){ tea=null; if(!ai) setSignals(null); }
   march={a:protest.a,t:0,done:false};
   protest.t=Math.max(protest.t,MARCH.out+MARCH.shout);
   say(line('motiGoes'));
@@ -148,7 +154,7 @@ function chaosTick(dt){
     if(!cow.leaving&&cow.t>14) cow.leaving=.001;
     if(cow.leaving&&(cow.leaving+=dt)>1.6) cow=null;
     else if(!cow.leaving) tension=Math.min(100,tension+.2*dt);
-    if(ai&&cow&&!cow.leaving&&cow.t>2&&whistleCd<=0) useWhistle();
+    if(ai&&!march&&cow&&!cow.leaving&&cow.t>2&&whistleCd<=0) useWhistle();
   }
   if(hawk){ hawk.t-=dt; hawk.d-=15*dt; if(hawk.t<=0||hawk.d<30) hawk=null; }
   if(flood&&(flood.t-=dt)<=0) flood=null;

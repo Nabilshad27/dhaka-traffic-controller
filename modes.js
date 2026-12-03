@@ -37,11 +37,37 @@ function seedRun(){
 function dayTick(){
   const p=phaseAt(time);
   if(p!==current){
-    if(current&&current.id==='eid') award('eid');
+    if(current&&current.id==='eid'&&time-since>=28) award('eid');
     current=p;
     if(p.cows){ chaosBag.push('cow'); nextChaos=Math.min(nextChaos,time+5); }
   }
   return p.rate;
+}
+
+/* ---------- pop-up announcements for rain, VIPs, cows, floods and hawkers ---------- */
+let banners=[];
+function announce(title,sub,color){
+  banners.push({title,sub,color,t:3.2,len:3.2});
+  if(banners.length>2) banners.splice(1,banners.length-2);
+}
+function bannerTick(dt){
+  if(!banners.length) return;
+  /* hurry up when another one is waiting */
+  if((banners[0].t-=dt*(banners.length>1?1.7:1))<=0) banners.shift();
+}
+function drawBanner(){
+  const b=banners[0]; if(!b) return;
+  const k=Math.max(0,Math.min(1,(b.len-b.t)/.22,b.t/.22));
+  g.save(); g.globalAlpha=k; g.translate(MID,150-(1-k)*34); g.textAlign='center'; g.textBaseline='middle';
+  g.font='400 30px Bungee,"Baloo Da 2",cursive'; const wide=g.measureText(b.title).width;
+  g.font='700 17px "Baloo Da 2",sans-serif';
+  const w=Math.min(SIZE-40,Math.max(wide,g.measureText(b.sub).width,300)+56);
+  box(-w/2+5,-44+7,w,100,20,'rgba(0,0,0,.4)');
+  box(-w/2,-44,w,100,20,'rgba(18,16,58,.96)');
+  g.strokeStyle=b.color; g.lineWidth=4; g.beginPath(); g.roundRect(-w/2,-44,w,100,20); g.stroke();
+  g.font='400 30px Bungee,"Baloo Da 2",cursive'; g.fillStyle=b.color; g.fillText(b.title,0,-5,w-30);
+  g.font='700 17px "Baloo Da 2",sans-serif'; g.fillStyle='#fff'; g.fillText(b.sub,0,31,w-30);
+  g.restore();
 }
 
 /* ---------- badges ---------- */
@@ -72,7 +98,7 @@ function award(id){
 function badgeTick(dt){
   quiet+=dt;
   if(quiet>=60) award('clean');
-  if(time>=180) award('marathon');
+  if(time-since>=180) award('marathon');
   if(score>=600) award('legend');
 }
 function paintBadges(){
@@ -101,7 +127,7 @@ function scoreCard(){
   const rank=rankFor(score,level);
   text(rank[1].toUpperCase(),760,70,'#fde047','Bungee,cursive','#4c1d95');
   text(String(score),905,170,'#fff','Bungee,cursive','#ff3d8b');
-  text('points in '+clock(time)+' · best streak '+bestStreak,1030,40,'#e9fffb');
+  text('points in '+clock(time-since)+' · best streak '+bestStreak,1030,40,'#e9fffb');
   text((daily?'Daily challenge '+today():level+' shift')+' · jammed at '+clockNow()+', day '+dayNumber(),1090,36,'#f9a8d4');
   text(rank[2],1165,38,'#99f6e4');
   g=main;
