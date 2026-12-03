@@ -301,7 +301,10 @@ const label=(main,hint)=>main+'<small>'+hint+'</small>';
 let cartTalk=0, panicked=false;
 let cars, signal, score, time, tension, backlog, ai, aiAxis, aiTimer, over=false, paused=false, nextAmb, bubbles, nid=0;
 let best=0, honkWait=0, sirenWait=0, msgTimer=0, since=0;
-const LEVELS={easy:{base:.45,ramp:.0063,stress:.58},normal:{base:.58,ramp:.0098,stress:.82},hard:{base:.8,ramp:.0148,stress:1.05}};
+/* base: vehicles per second at the start. ramp: how fast that grows. stress: how quickly waiting fills the tension bar. */
+const LEVELS={easy:{base:.32,ramp:.0032,stress:.42},normal:{base:.4,ramp:.0048,stress:.56},hard:{base:.62,ramp:.0098,stress:.86}};
+/* Moti bhai goes gently on a new shift: tension builds at about half strength at first, full after three minutes. */
+const warmup=()=>Math.min(1,.5+time/360);
 let level='normal', vip, nextVip, rain, nextRain, whistleCd, whistleFx;
 const WHISTLE_WAIT=8; /* seconds to get your breath back */
 const bestKey=()=>daily?'dtc-daily-'+today():level==='normal'?'dtc-best':'dtc-best-'+level;
@@ -312,7 +315,7 @@ const closed=a=>!!vip&&vip.a===a&&vip.warn<=0;
 let queue, ambulanceDue;
 function reset(keepMode){
   seedRun();
-  vip=null; nextVip=45; rain=0; nextRain=28; whistleCd=0; whistleFx=0; floaters=[]; shake=0;
+  vip=null; nextVip=60; rain=0; nextRain=40; whistleCd=0; whistleFx=0; floaters=[]; shake=0;
   cars=[]; bubbles=[]; signal={N:false,E:false,S:false,W:false};
   score=0; time=0; tension=0; backlog={N:0,E:0,S:0,W:0}; queue={N:[],E:[],S:[],W:[]};
   aiAxis=null; aiTimer=0; nextAmb=22; ambulanceDue=null; over=false; paused=false; nid=0;
@@ -415,7 +418,7 @@ function step(dt){
       p.met.add(q.id); q.met.add(p.id);
       const row=rain>0?3.4:2.6;
       p.argue=Math.max(p.argue,row); q.argue=Math.max(q.argue,row);
-      tension+=7; breakStreak();
+      tension+=7*warmup(); breakStreak();
       bubbles.push({x:(A.x+A.w/2+B.x+B.w/2)/2,y:(A.y+A.h/2+B.y+B.h/2)/2,t:2.2,text:line('shout')});
       Sound.play('argue'); shake=.35; say(line('argue'));
     }
@@ -438,7 +441,7 @@ function step(dt){
     else if(c.wait>13) push+=.2;
   }
   for(const a of APPS) push+=Math.min(backlog[a],12)*.22*(blocked(a)?.4:1);
-  tension=Math.max(0,Math.min(100,tension+(push*L.stress-1.3)*dt));
+  tension=Math.max(0,Math.min(100,tension+(push*L.stress*warmup()-1.5)*dt));
   honkWait-=dt;
   if(honkWait<=0&&cars.length){ Sound.play(HORNS[cars[Math.random()*cars.length|0].kind]); honkWait=Math.max(.35,2.4-tension/45)+Math.random()*1.2; }
   sirenWait-=dt;

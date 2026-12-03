@@ -3,7 +3,7 @@
 let cow, hawk, flood, tea, protest, call, march, choice, nextChaos, chaosBag;
 
 function resetChaos(){
-  cow=hawk=flood=tea=protest=call=march=choice=null; nextChaos=24; chaosBag=[];
+  cow=hawk=flood=tea=protest=call=march=choice=null; nextChaos=36; chaosBag=[];
   paintChoice();
 }
 /* Roads nobody (except an ambulance) may enter from. */
@@ -146,7 +146,8 @@ function chaosTick(dt){
       for(let i=chaosBag.length-1;i>0;i--){ const j=chance.chaos()*(i+1)|0; [chaosBag[i],chaosBag[j]]=[chaosBag[j],chaosBag[i]]; }
     }
     const name=chaosBag.pop();
-    nextChaos=time+(20+chance.chaos()*12)*(phaseAt(time).gap||1);
+    /* troubles are far apart at first and close in as the shift goes on */
+    nextChaos=time+(20+chance.chaos()*12)*(phaseAt(time).gap||1)*(1.5-.5*Math.min(1,time/180));
     const busy={cow,hawk,tea:tea||march,call,protest}[name];
     if(!busy&&!(name==='protest'&&vip)) EVENTS[name]();
   }
