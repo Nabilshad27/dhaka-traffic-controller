@@ -302,7 +302,7 @@ let cartTalk=0, panicked=false;
 let cars, signal, score, time, tension, backlog, ai, aiAxis, aiTimer, over=false, paused=false, nextAmb, bubbles, nid=0;
 let best=0, honkWait=0, sirenWait=0, msgTimer=0, since=0;
 /* base: vehicles per second at the start. ramp: how fast that grows. stress: how quickly waiting fills the tension bar. */
-const LEVELS={easy:{base:.32,ramp:.0032,stress:.42},normal:{base:.4,ramp:.0048,stress:.56},hard:{base:.62,ramp:.0098,stress:.86}};
+const LEVELS={easy:{base:.33,ramp:.0034,stress:.44},normal:{base:.43,ramp:.0053,stress:.6},hard:{base:.65,ramp:.0104,stress:.9}};
 /* Moti bhai goes gently on a new shift: tension builds at about half strength at first, full after three minutes. */
 const warmup=()=>Math.min(1,.5+time/360);
 let level='normal', vip, nextVip, rain, nextRain, whistleCd, whistleFx;
