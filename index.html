@@ -248,7 +248,7 @@ aside #take{font-size:23px}
       <li><i aria-hidden="true">✋</i><span><b>Clear the middle first</b>Stop all, wait, then switch. Buses and bikes push in, and crossing vehicles end up arguing.</span></li>
       <li><i aria-hidden="true">📣</i><span><b>Blow the whistle</b>Press Q or the whistle button to break up arguments, shoo cows and hawkers, or send Moti bhai to a michil. It needs time to recharge.</span></li>      <li><i aria-hidden="true">🚑</i><span><b>Watch for trouble</b>Get ambulances through fast. Expect turning traffic, VIP closures, rain, floods and hawkers. Whistle cows off the road.</span></li>
       <li><i aria-hidden="true">🔥</i><span><b>Build a combo</b>Keep vehicles moving without an argument to multiply your score.</span></li>
-      <li><i aria-hidden="true">☕</i><span><b>Make the call</b>Tea breaks, VIP phone calls and protests need a quick answer. Tap a choice or press its number.</span></li>
+      <li><i aria-hidden="true">☕</i><span><b>Make the call</b>Tea breaks, VIP phone calls and protests need a quick answer. Tap a choice or press its number. The road slows while you decide.</span></li>
       <li><i aria-hidden="true">😤</i><span><b>Mind the tension bar</b>Long waits fill it up. When it is full, you get a total jam.</span></li>
     </ol>
     <div class="row">
@@ -740,7 +740,7 @@ const TICK=1/60;
 let last=performance.now(), owed=0;
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000); last=now;
-  for(owed+=dt;owed>=TICK;owed-=TICK) step(TICK);
+  for(owed+=dt*pace();owed>=TICK;owed-=TICK) step(TICK);
   effects(paused?0:dt); bannerTick(paused||over?0:dt); draw(); portrait(); hud();
   Sound.ambience(cars.length,rain>0,!paused&&!over);
   requestAnimationFrame(loop);

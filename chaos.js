@@ -56,7 +56,8 @@ function choiceTick(dt){
   if(!choice) return;
   choice.t-=dt; choice.age+=dt;
   $('ctime').style.width=Math.max(0,choice.t/choice.max*100)+'%';
-  if(ai&&choice.age>2.2){ pick(choice.aiPick); return; }
+  /* the AI leaves its card up long enough to read, or for you to answer first */
+  if(ai&&choice.age>7){ pick(choice.aiPick); return; }
   if(choice.t<=0){ const fallback=choice.fallback; choice=null; paintChoice(); if(fallback) fallback(); }
 }
 
@@ -256,7 +257,10 @@ function drawChaos(){
     if(c.boss){ const p=pose(c); g.strokeStyle='#e5e7eb'; g.lineWidth=1.5; g.beginPath(); g.moveTo(p.x,p.y); g.lineTo(p.x,p.y-20); g.stroke(); box(p.x,p.y-20,14,9,1,'#006a4e'); dot(p.x+6,p.y-15.5,2.8,'#f42a41'); }
   }
 }
+/* While you are deciding, the junction runs in slow motion. */
+const pace=()=>choice&&!ai?.35:1;
 function chaosNotices(list){
+  if(pace()<1) list.push('SLOW MOTION · CHOOSE');
   if(cow&&!cow.leaving) list.push('COW ON '+NAMES[cow.a].toUpperCase()+' · WHISTLE (Q)');
   if(flood) list.push('WATERLOGGED: '+NAMES[flood.a].toUpperCase());
   if(hawk) list.push('HAWKER: '+NAMES[hawk.a].toUpperCase());
