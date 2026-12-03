@@ -139,9 +139,22 @@ const PAINTERS={
     box(x+7,-8,16,16,8,'#fff'); g.fillStyle='#e11d48'; g.fillRect(x+9.5,-2.2,11,4.4); g.fillRect(x+12.8,-5.5,4.4,11);
     glass([[L/2-9,y+3],[L/2-3,y+5],[L/2-3,-y-5],[L/2-9,-y-3]]);
     for(const s of [-1,1]){ box(L/2-2.5,s*(W/2-5)-2.5,2.5,5,1,'#fff6c2'); box(L/2-11,s*(W/2+1)-1.5,3.5,3,1,'#f7f9fb'); }
+  },
+  fire(L,W){
+    const x=-L/2, y=-W/2;
+    for(const wx of [x+7,x+22,L/2-18]) for(const wy of [y-2,y+W-2.5]) tyre(wx,wy,12,4.5);
+    body(x,y,L,W,5,'#d7261e');
+    body(L/2-22,y+1,21,W-2,6,'#ef3b2d');
+    glass([[L/2-8,y+4],[L/2-3,y+5.5],[L/2-3,-y-5.5],[L/2-8,-y-4]]);
+    g.fillStyle='#fde047'; g.fillRect(x+3,y+1.5,L-27,2); g.fillRect(x+3,-y-3.5,L-27,2);
+    /* the ladder */
+    for(const s of [-5,5]) stroke([[x+3,s],[L/2-24,s]],'#e5e7eb',2.2);
+    for(let q=x+6;q<L/2-25;q+=5.5) stroke([[q,-5],[q,5]],'#cbd5e1',1.5);
+    box(x+4,y+5,8,4,2,'#9aa3ab'); dot(x+9,-y-7,3.5,'#facc15'); dot(x+9,-y-7,1.5,'#7f1d1d');
+    for(const s of [-1,1]){ box(L/2-2.5,s*(W/2-6)-2.5,2.5,5,1,'#fff6c2'); box(L/2-10,s*(W/2+2)-1.5,4,3,1,'#111'); box(x+.5,s*(W/2-6)-3,2.5,6,1,'#fbbf24'); }
   }
 };
-const VARIANTS={car:4,rickshaw:4,cng:1,pushcart:3,bike:3,bus:4,ambulance:1};
+const VARIANTS={car:4,rickshaw:4,cng:1,pushcart:3,bike:3,bus:4,ambulance:1,fire:1};
 
 function sprite(c){
   const v=c.id%VARIANTS[c.kind], tint=c.kind==='car'||c.kind==='bike'?c.tint:'';
@@ -187,7 +200,7 @@ function vehicle(c){
     }
   }
   if(c.argue>0&&Math.floor(time*5)%2) for(const s of [-1,1]){ dot(L/2-3,s*(W/2-1),5,'rgba(251,191,36,.35)'); dot(L/2-3,s*(W/2-1),2,'#fbbf24'); }
-  if(c.kind==='ambulance'){
+  if(emergency(c)){
     const flip=Math.floor(time*6)%2;
     box(L/2-19,-W/2+4,6,W-8,2,'#1f2937');
     for(const s of [-1,1]){

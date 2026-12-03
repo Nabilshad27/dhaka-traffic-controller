@@ -53,7 +53,7 @@ function nextToast(){
 }
 function cheerToast(text){ toasts.push(text); if(!nextToast.busy) nextToast(); }
 function award(id){
-  if(ai||earned.includes(id)) return;
+  if(ai||tutorial||earned.includes(id)) return;
   const before=badgePoints();
   earned.push(id); writeSaved('dtc-badges',earned);
   const [,icon,name,,tier]=BADGES.find(b=>b[0]===id);
@@ -64,7 +64,7 @@ function award(id){
 }
 function badgeTick(dt){
   quiet+=dt;
-  if(ai) return;
+  if(ai||tutorial) return;
   if(score>=100) award('starter');
   if(score>=600) award('legend');
   if(score>=1000) award('pro');
@@ -111,13 +111,13 @@ function paintBadges(){
 
 /* ---------- leaderboard: the ten best shifts on this device, for each level ---------- */
 const BOARD_SIZE=10;
-let boards=readSaved('dtc-board',{}), lastEntry=null, shownBoard='normal';
-const boardKey=()=>daily?'daily-'+today():level;
+let boards=readSaved('dtc-board',{}), lastEntry=null, shownBoard='normal', shownPlace='home';
+const boardKey=()=>daily?'daily-'+today():level+placeSuffix(here().id);
 const playerName=()=>$('pname').value.trim()||'Naam nai';
 /* Returns the place taken (1 is the top), or 0 if the shift did not make the list. */
 function addToBoard(){
   lastEntry=null;
-  if(ai||score<=0) return 0;
+  if(ai||tutorial||score<=0) return 0;
   const key=boardKey();
   for(const old of Object.keys(boards)) if(old.startsWith('daily-')&&old!=='daily-'+today()) delete boards[old];
   const entry={id:Date.now()+'-'+Math.random().toString(36).slice(2),name:playerName(),score,time:Math.floor(time-since),date:today()};
@@ -133,7 +133,14 @@ function renameEntry(){
   if(entry){ entry.name=playerName(); writeSaved('dtc-board',boards); }
 }
 function paintBoard(){
-  const key=shownBoard==='daily'?'daily-'+today():shownBoard, list=boards[key]||[];
+  const key=shownBoard==='daily'?'daily-'+today():shownBoard+placeSuffix(shownPlace), list=boards[key]||[];
+  const places=$('places'); places.textContent=''; places.hidden=shownBoard==='daily';
+  for(const j of JUNCTIONS){
+    const b=document.createElement('button'), on=j.id===shownPlace;
+    b.type='button'; b.textContent=j.name; b.disabled=!unlocked.includes(j.id); b.className=on?'sel':''; b.setAttribute('aria-pressed',on);
+    b.onclick=()=>{ shownPlace=j.id; paintBoard(); };
+    places.appendChild(b);
+  }
   document.querySelectorAll('[data-board]').forEach(b=>{
     const on=b.dataset.board===shownBoard; b.className=on?'sel':''; b.setAttribute('aria-pressed',on);
   });

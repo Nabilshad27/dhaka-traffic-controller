@@ -157,6 +157,7 @@ aside #take{font-size:23px}
   .extras{order:3}
   /* On phones the choice sits under the road instead of covering it. */
   .stage .choice{position:static;margin-top:8px}
+  .stage #coach{margin-bottom:0}
 }
 /* Choices and badges */
 .extras{display:grid;grid-template-columns:1fr 1fr;gap:7px}
@@ -194,6 +195,7 @@ aside #take{font-size:23px}
 .meter u{display:block;height:100%;background:#5eead4}
 #badgelist small{font-size:12px;color:var(--muted)}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.tabs[hidden]{display:none}
 .tabs button.sel{background:#c6ff4d;border-color:#c6ff4d;color:#17240a}
 .board{width:100%;border-collapse:collapse;margin-top:12px;font-weight:700;font-size:15px}
 .board th{font-size:12px;color:#99f6e4;text-transform:uppercase;letter-spacing:.06em;text-align:left;padding:4px 6px}
@@ -202,6 +204,28 @@ aside #take{font-size:23px}
 #place{font-weight:800;font-size:17px;color:#fde047}
 #place:empty{display:none}
 .over{justify-content:safe center;overflow:auto}
+#junctions{background:#1d4ed8;border-color:#93c5fd}
+#practice{background:#4d7c0f;border-color:#c6ff4d}
+#closeboard,#closejunc{width:100%;margin-top:16px;font-size:20px;padding:13px;background:#c6ff4d;color:#17240a;border-color:#c6ff4d}
+#junclist{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+#junclist button{text-align:left;border-width:2px;border-radius:14px;padding:11px 14px;font-size:19px;font-weight:800}
+#junclist button.sel{background:#233017}
+#junclist button:disabled{opacity:.55;cursor:default}
+#junclist em{display:block;font-style:normal;font-size:13px;color:#fde047;margin-top:4px}
+.tabs.places{margin-top:12px}
+.tabs.places button{font-size:13px;padding:8px 4px}
+.tabs.places+.tabs{margin-top:6px}
+.tabs button:disabled{opacity:.4;cursor:default}
+#coach{border-color:#fde047;padding:9px 14px 11px}
+#lstep{font-weight:800;font-size:12px;color:#99f6e4;text-transform:uppercase;letter-spacing:.07em}
+#coach b{color:#fde047}
+#coach #lskip{background:#c6ff4d;color:#17240a}
+#coach #lexit{background:#2c2a55;color:#fff}
+#coach button{font-size:15px;padding:7px}
+.intro .row #learn{grid-column:1/-1;min-height:0;font-size:18px;padding:9px;background:#fde047;color:#2a2000;box-shadow:0 5px 0 #8a6d00}
+[data-hint]{animation:hint .8s ease-in-out infinite alternate;opacity:1!important}
+@keyframes hint{from{box-shadow:0 0 0 2px #fde047}to{box-shadow:0 0 0 7px rgba(253,224,71,.35),0 0 22px #fde047}}
+@media (prefers-reduced-motion:reduce){[data-hint]{animation:none;box-shadow:0 0 0 4px #fde047}}
 .over .row{width:100%;max-width:340px}
 #card{background:#fde047;color:#2a2000;border-color:#fde047}
 .name{width:100%;max-width:340px;font-weight:800;font-size:14px;color:#99f6e4}
@@ -230,6 +254,10 @@ aside #take{font-size:23px}
       <div class="row"><button id="c1"></button><button id="c2"></button><button id="c3"></button></div>
       <div class="timer"><i id="ctime"></i></div>
     </div>
+    <div class="choice" id="coach" role="group" aria-labelledby="ltitle" aria-live="polite">
+      <span id="lstep"></span><b id="ltitle"></b><p id="ltext"></p>
+      <div class="row"><button id="lskip"></button><button id="lexit"></button></div>
+    </div>
   </div>
   <aside class="left">
     <div class="card"><button class="primary" id="take">Take over from the AI</button><div class="duty"><canvas id="face" width="152" height="152" aria-label="Sergeant Moti bhai, the traffic officer"></canvas><div><span class="label">Sergeant Moti bhai</span><div id="mood"></div><div id="msg" aria-live="polite"></div></div></div></div>
@@ -241,7 +269,7 @@ aside #take{font-size:23px}
     <div class="card"><span class="label">City tension</span><div class="bar"><i id="tension"></i></div></div>
     <div class="card levelcard"><span class="label">Difficulty (starts a new shift)</span>
       <div class="levels"><button data-l="easy">Easy</button><button data-l="normal">Normal</button><button data-l="hard">Hard</button></div>    </div>
-    <div class="extras"><button id="daily">Daily challenge</button><button id="badges">Badges</button><button id="leaders">Leaderboard</button><button id="help">How to play</button></div>
+    <div class="extras"><button id="daily">Daily challenge</button><button id="badges">Badges</button><button id="junctions">Junctions</button><button id="leaders">Leaderboard</button><button id="practice">Practice</button><button id="help">How to play</button></div>
   </aside>
   <aside class="right">
     <div class="card">
@@ -271,7 +299,7 @@ aside #take{font-size:23px}
     <ol>
       <li><i aria-hidden="true">🚦</i><span><b>Control the signals</b>Tap a road, use WASD or the arrow keys, or press the signal buttons. Space stops everyone. T takes over from Moti bhai any time.</span></li>
       <li><i aria-hidden="true">✋</i><span><b>Clear the middle first</b>Stop all, wait, then switch. Buses and bikes push in, and crossing vehicles end up arguing.</span></li>
-      <li><i aria-hidden="true">📣</i><span><b>Blow the whistle</b>Press Q or the whistle button to break up arguments, shoo cows and hawkers, or send Moti bhai to a michil. It needs time to recharge.</span></li>      <li><i aria-hidden="true">🚑</i><span><b>Watch for trouble</b>Get ambulances through fast. Expect turning traffic, VIP closures, rain, floods and hawkers. Whistle cows off the road.</span></li>
+      <li><i aria-hidden="true">📣</i><span><b>Blow the whistle</b>Press Q or the whistle button to break up arguments, shoo cows and hawkers, or send Moti bhai to a michil. It needs time to recharge.</span></li>      <li><i aria-hidden="true">🚑</i><span><b>Watch for trouble</b>Get ambulances through fast. Fire engines also need both crossing roads red. Expect turning traffic, VIP closures, rain, floods and hawkers. Whistle cows off the road.</span></li>
       <li><i aria-hidden="true">🔥</i><span><b>Build a combo</b>Keep vehicles moving without an argument to multiply your score.</span></li>
       <li><i aria-hidden="true">☕</i><span><b>Make the call</b>Tea breaks, VIP phone calls and protests need a quick answer. Tap a choice or press its number. The road slows while you decide.</span></li>
       <li><i aria-hidden="true">😤</i><span><b>Mind the tension bar</b>Long waits fill it up. When it is full, you get a total jam.</span></li>
@@ -279,6 +307,7 @@ aside #take{font-size:23px}
     <div class="row">
       <button class="primary" id="start">Start playing</button>
       <button id="watch">Watch the AI first</button>
+      <button id="learn">New here? Practice for a minute</button>
     </div>
   </div>
 </div>
@@ -294,10 +323,19 @@ aside #take{font-size:23px}
     <button id="closebadges">Back to the road</button>
   </div>
 </div>
+<div class="intro" id="juncbox" role="dialog" aria-modal="true" aria-labelledby="juncTitle">
+  <div class="sheet">
+    <h3 id="juncTitle">Junctions</h3>
+    <p>Each crossing has its own traffic. Score well to open the next one. Switching starts a new shift.</p>
+    <div id="junclist"></div>
+    <button id="closejunc">Back to the road</button>
+  </div>
+</div>
 <div class="intro" id="boardbox" role="dialog" aria-modal="true" aria-labelledby="boardTitle">
   <div class="sheet">
     <h3 id="boardTitle">Leaderboard</h3>
     <p id="boardnote"></p>
+    <div class="tabs places" id="places"></div>
     <div class="tabs"><button data-board="easy">Easy</button><button data-board="normal">Normal</button><button data-board="hard">Hard</button><button data-board="daily">Today</button></div>
     <table class="board"><thead><tr><th>#</th><th>Name</th><th>Score</th><th>Time</th><th>Date</th></tr></thead><tbody id="boardrows"></tbody></table>
     <button id="closeboard">Back to the road</button>
@@ -313,6 +351,8 @@ aside #take{font-size:23px}
 <script src="chaos.js"></script>
 <script src="modes.js"></script>
 <script src="rewards.js"></script>
+<script src="junctions.js"></script>
+<script src="tutorial.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -331,7 +371,8 @@ const KINDS={
   pushcart:{len:54,w:24,v:36,acc:30,weight:.05,push:false},
   bike:    {len:26,w:12,v:128,acc:170,weight:.13,push:true},
   bus:     {len:84,w:31,v:72,acc:55,weight:.10,push:true},
-  ambulance:{len:52,w:27,v:112,acc:120,weight:0,push:false}
+  ambulance:{len:52,w:27,v:112,acc:120,weight:0,push:false},
+  fire:{len:76,w:30,v:140,acc:125,weight:0,push:false}
 };
 const label=(main,hint)=>main+'<small>'+hint+'</small>';
 let cartTalk=0, panicked=false;
@@ -343,15 +384,16 @@ const LEVELS={easy:{base:.33,ramp:.0034,stress:.44},normal:{base:.43,ramp:.0053,
 const warmup=()=>Math.min(1,.5+time/360);
 let level='normal', vip, nextVip, rain, nextRain, whistleCd, whistleFx;
 const WHISTLE_WAIT=8; /* seconds to get your breath back */
-const bestKey=()=>daily?'dtc-daily-'+today():level==='normal'?'dtc-best':'dtc-best-'+level;
+const bestKey=()=>daily?'dtc-daily-'+today():(level==='normal'?'dtc-best':'dtc-best-'+level)+placeSuffix(here().id);
 function loadBest(){ best=0; try{best=+localStorage.getItem(bestKey())||0}catch(e){} }
-loadBest();
 const closed=a=>!!vip&&vip.a===a&&vip.warn<=0;
 
-let queue, ambulanceDue;
+let queue, ambulanceDue, fireDue, nextFire;
 function reset(keepMode){
   seedRun(); saveLifetime();
-  vip=null; nextVip=60; rain=0; nextRain=40; whistleCd=0; whistleFx=0; floaters=[]; shake=0;
+  tutorial=null; bgCache=null; paintCoach();
+  fireDue=null; nextFire=75*here().fireEvery;
+  vip=null; nextVip=60*here().vipEvery; rain=0; nextRain=40; whistleCd=0; whistleFx=0; floaters=[]; shake=0;
   cars=[]; bubbles=[]; signal={N:false,E:false,S:false,W:false};
   score=0; time=0; tension=0; backlog={N:0,E:0,S:0,W:0}; queue={N:[],E:[],S:[],W:[]};
   aiAxis=null; aiTimer=0; nextAmb=22; ambulanceDue=null; over=false; paused=false; nid=0;
@@ -366,8 +408,8 @@ function reset(keepMode){
 function say(t){ $('msg').textContent=t; msgTimer=6; }
 
 function pickKind(roll){
-  const extra=phaseAt(time).extra||{};
-  const weights=Object.entries(KINDS).map(([k,v])=>[k,v.weight+(extra[k]||0)]);
+  const extra=phaseAt(time).extra||{}, local=here().extra;
+  const weights=Object.entries(KINDS).map(([k,v])=>[k,v.weight+(extra[k]||0)+(local[k]||0)]);
   let r=roll*weights.reduce((sum,w)=>sum+w[1],0);
   for(const [k,w] of weights){ if((r-=w)<=0) return k; }
   return 'car';
@@ -376,10 +418,10 @@ function pickKind(roll){
 function design(kind,rnd=chance.arrive){
   const roll=rnd(), side=rnd(), speed=.9+rnd()*.2, paint=rnd(), steer=rnd();
   kind=kind||pickKind(roll);
-  const lane=kind==='rickshaw'||kind==='pushcart'?1:kind==='bus'||kind==='ambulance'?0:side<.5?0:1;
+  const lane=kind==='rickshaw'||kind==='pushcart'?1:kind==='bus'||kind==='ambulance'||kind==='fire'?0:side<.5?0:1;
   const nimble=kind==='car'||kind==='cng'||kind==='bike'||kind==='rickshaw';
   const turn=nimble&&steer<(lane===1?.26:.15)?(lane===1?'L':'R'):null;
-  return {kind,lane,speed,turn,tint:['#e8e8ec','#c0392b','#2d6cdf','#8e8e99','#f1c40f','#16a085'][paint*6|0]};
+  return {kind,lane,speed:speed*here().speed,turn,tint:['#e8e8ec','#c0392b','#2d6cdf','#8e8e99','#f1c40f','#16a085'][paint*6|0]};
 }
 function lastIn(a,lane){ let m=null; for(const c of cars) if(c.a===a&&c.lane===lane&&(!m||c.s<m.s)) m=c; return m; }
 function spawn(a,plan){
@@ -407,11 +449,11 @@ const crossInBox=ax=>cars.some(c=>axis(c.a)!==ax&&inBox(c));
 function step(dt){
   if(over||paused||introOpen) return;
   time+=dt;
-  const L=LEVELS[level], rate=Math.min(4,(L.base+time*L.ramp)*dayTick());
-  runEvents(dt); chaosTick(dt); badgeTick(dt);
+  const L=LEVELS[level], rate=tutorial?.45:Math.min(4,(L.base+time*L.ramp)*dayTick()*here().rate);
+  runEvents(dt); chaosTick(dt); badgeTick(dt); unlockTick(); tutorialTick(dt);
   const slow=rain>0?.72:1;
   for(const a of APPS){
-    if(chance.arrive()<rate/4*dt) queue[a].push(design());
+    if(chance.arrive()<rate/4*here().share[a]*dt) queue[a].push(design());
     if(queue[a].length&&spawn(a,queue[a][0])) queue[a].shift();
     backlog[a]=queue[a].length;
   }
@@ -420,6 +462,11 @@ function step(dt){
     nextAmb=time+28+chance.ambulance()*18;
   }
   if(ambulanceDue&&spawn(ambulanceDue.a,ambulanceDue.plan)){ sirenWait=0; say(line('ambulance')+' ('+NAMES[ambulanceDue.a]+')'); ambulanceDue=null; }
+  if(time>nextFire){
+    sendFire(APPS[chance.fire()*4|0]);
+    nextFire=time+(55+chance.fire()*25)*here().fireEvery;
+  }
+  if(fireDue&&spawn(fireDue.a,fireDue.plan)){ sirenWait=0; fireDue=null; }
   if(ai) runAI(dt);
 
   const lanes={};
@@ -433,7 +480,8 @@ function step(dt){
       let limit=Infinity;
       if(lead) limit=lead.s-lead.len-9;
       if(c.s<=LINE+.01){
-        const may=signal[c.a]&&(!blocked(c.a)||c.kind==='ambulance')&&(c.push||!crossInBox(axis(c.a)));
+        const clear=c.kind==='fire'?crossRed(c.a)&&!crossInBox(axis(c.a)):c.push||!crossInBox(axis(c.a));
+        const may=signal[c.a]&&(!blocked(c.a)||emergency(c))&&clear;
         if(!may) limit=Math.min(limit,LINE);
       }
       const held=drag(c)*slow;
@@ -463,8 +511,13 @@ function step(dt){
   cars=cars.filter(c=>{
     if(c.s-c.len<SIZE) return true;
     cheer(); score+=multiplier(); tension-=.35;
-    if(!ai) lifetime.cars++;
+    if(!ai&&!tutorial) lifetime.cars++;
+    if(tutorial){ tutorial.passed++; tutorial.out[c.kind]=true; }
     if(c.boss){ score+=15; pop(MID,MID-96,'+15 Boro sir','#fde047'); }
+    if(c.kind==='fire'){
+      if(c.age<20){ score+=10; tension-=15; Sound.play('bonus'); pop(MID,MID-90,'+10 Fire Brigade!','#4ade80'); say(line('fireSaved')+' +10'); }
+      else say(line('fireLate'));
+    }
     if(c.kind==='ambulance'){
       if(c.age<17){ score+=5; tension-=12; Sound.play('bonus'); pop(MID,MID-90,'+5 Ambulance!','#4ade80'); say(line('saved')+' +5'); if(++ambulances>=3) award('ambulance'); }
       else say(line('late'));
@@ -474,7 +527,7 @@ function step(dt){
 
   let push=0;
   for(const c of cars){
-    if(c.kind==='ambulance'&&c.wait>2) push+=2.5;
+    if(emergency(c)&&c.wait>2) push+=c.kind==='fire'?3:2.5;
     else if(c.wait>13) push+=.2;
   }
   for(const a of APPS) push+=Math.min(backlog[a],12)*.22*(blocked(a)?.4:1);
@@ -482,7 +535,7 @@ function step(dt){
   honkWait-=dt;
   if(honkWait<=0&&cars.length){ Sound.play(HORNS[cars[Math.random()*cars.length|0].kind]); honkWait=Math.max(.35,2.4-tension/45)+Math.random()*1.2; }
   sirenWait-=dt;
-  if(sirenWait<=0&&cars.some(c=>c.kind==='ambulance')){ Sound.play('siren'); sirenWait=1.3; }
+  if(sirenWait<=0&&cars.some(emergency)){ Sound.play('siren'); sirenWait=1.3; }
   bubbles=bubbles.filter(b=>(b.t-=dt)>0);
   if(tension>70&&!panicked){ panicked=true; say(line('panic')); } else if(tension<50) panicked=false;
   if(msgTimer>0&&(msgTimer-=dt)<=0) $('msg').textContent=ai?'AI Moti bhai duty te.':'Duty apnar, boss.';
@@ -497,7 +550,7 @@ function runEvents(dt){
     announce('VIP movement!',NAMES[vip.a]+' road closes in 5 seconds.','#fde047');
   } else if(vip){
     if(vip.warn>0){ vip.warn-=dt; if(vip.warn<=0){ say(line('vipShut')+' ('+NAMES[vip.a]+')'); whistle(true); } }
-    else if((vip.left-=dt)<=0){ say(line('vipOpen')); vip=null; nextVip=time+30+chance.vip()*20; }
+    else if((vip.left-=dt)<=0){ say(line('vipOpen')); vip=null; nextVip=time+(30+chance.vip()*20)*here().vipEvery; }
   }
   if(rain>0){
     if((rain-=dt)<=0){ rain=0; nextRain=time+30+chance.rain()*25; say(line('dry')); startFlood(); }
@@ -517,7 +570,7 @@ function useWhistle(){
     return;
   }
   loud.forEach(c=>c.argue=0);
-  if(!ai){ lifetime.whistled+=loud.length; saveLifetime(); }
+  if(!ai&&!tutorial){ lifetime.whistled+=loud.length; saveLifetime(); }
   tension=Math.max(0,tension-6); whistleCd=WHISTLE_WAIT; whistle();
   bubbles=[{x:MID,y:MID,t:1.4,text:line('bubble')}];
   say(line('whistle'));
@@ -527,7 +580,7 @@ function useWhistle(){
 function note(text){ floaters=floaters.filter(f=>!f.note); pop(MID,MID-64,text,'#fde68a'); floaters[floaters.length-1].note=true; }
 function demand(ax){
   let d=0;
-  for(const c of cars) if(axis(c.a)===ax&&c.s<=LINE+.01&&(!blocked(c.a)||c.kind==='ambulance')) d+=1+c.wait*.18+(c.kind==='ambulance'?60:0);
+  for(const c of cars) if(axis(c.a)===ax&&c.s<=LINE+.01&&(!blocked(c.a)||emergency(c))) d+=1+c.wait*.18+(c.kind==='fire'?90:c.kind==='ambulance'?60:0);
   for(const a of APPS) if(axis(a)===ax&&!blocked(a)) d+=backlog[a]*1.2;
   return d;
 }
@@ -541,21 +594,22 @@ function runAI(dt){
     return;
   }
   const other=aiAxis==='NS'?'EW':'NS';
-  const amb=cars.find(c=>c.kind==='ambulance'&&c.s<=LINE+.01);
-  const urgent=amb&&axis(amb.a)!==aiAxis&&aiTimer>1.5;
-  const tired=aiTimer>6&&demand(other)>demand(aiAxis)*.8;
+  const waiting=cars.filter(c=>emergency(c)&&c.s<=LINE+.01);
+  const holding=waiting.some(c=>axis(c.a)===aiAxis);
+  const urgent=!holding&&waiting.length&&aiTimer>1.5;
+  const tired=!holding&&aiTimer>6&&demand(other)>demand(aiAxis)*.8;
   if(urgent||tired||aiTimer>14){ aiAxis=null; aiTimer=0; setSignals(null); }
 }
 
 /* Take the junction from Moti bhai in the middle of his shift. The road stays; your score and time start at zero. */
 function takeOver(){
-  if(over||daily){ ai=false; reset(true); return; }
+  if(over||daily||tutorial){ ai=false; reset(true); return; }
   ai=false; since=time; score=0; streak=0; bestStreak=0; quiet=0; ambulances=0; floaters=[];
   if(choice) choice.age=0;
   loadBest(); say(line('youStart')); pop(MID,MID-96,'Duty apnar!','#4ade80'); Sound.play('bell'); ui();
 }
 function handBack(){
-  if(over||daily){ ai=true; reset(true); return; }
+  if(over||daily||tutorial){ ai=true; reset(true); return; }
   if(score>best){ best=score; try{localStorage.setItem(bestKey(),best)}catch(e){} }
   addToBoard(); saveLifetime();
   ai=true; aiAxis=null; aiTimer=0; if(!call) setSignals(null);
@@ -601,8 +655,8 @@ function end(){
   if(record){ best=score; try{localStorage.setItem(bestKey(),best)}catch(e){} }
   if(daily) award('daily');
   const place=addToBoard(); saveLifetime();
-  $('place').textContent=place?'#'+place+' on '+(daily?"today's challenge":'the '+NAMES_LEVEL[level])+' leaderboard':'';
-  if(!ai) shownBoard=daily?'daily':level;
+  $('place').textContent=place?'#'+place+' on '+(daily?"today's challenge":'the '+here().name+' '+NAMES_LEVEL[level])+' leaderboard':'';
+  if(!ai){ shownBoard=daily?'daily':level; shownPlace=here().id; }
   choice=null; paintChoice();
   $('final').textContent=(ai?'The AI officer':'You')+' scored '+score+' in '+clock(time-since)+'. Best streak '+bestStreak+'.'+(record?' New best!':'');
   const rank=rankFor(score,level);
@@ -687,7 +741,7 @@ function draw(){
   drawFlood(); exhaust(); cars.forEach(vehicle);
   barricade(); wires(); nightLight(); signals(); drawChaos(); officer(); birds(); weather();
   g.restore();
-  notices(); drawCombo();
+  notices(); drawCombo(); drawPlace();
   g.font='700 14px "Baloo Da 2",sans-serif'; g.textAlign='center'; g.textBaseline='middle';
   for(const b of bubbles){
     const w=g.measureText(b.text).width+18;
@@ -743,7 +797,13 @@ function showSheet(id,on){
 }
 $('badges').onclick=()=>{ paintBadges(); showSheet('badgebox',true); };
 $('closebadges').onclick=()=>showSheet('badgebox',false);
-$('leaders').onclick=()=>{ if(!over) shownBoard=daily?'daily':level; paintBoard(); showSheet('boardbox',true); };
+$('leaders').onclick=()=>{ if(!over){ shownBoard=daily?'daily':level; shownPlace=here().id; } paintBoard(); showSheet('boardbox',true); };
+$('junctions').onclick=()=>{ paintJunctions(); showSheet('juncbox',true); };
+$('closejunc').onclick=()=>showSheet('juncbox',false);
+$('practice').onclick=()=>{ startTutorial(); };
+$('learn').onclick=()=>{ showIntro(false); startTutorial(); };
+$('lskip').onclick=()=>coachButton(true);
+$('lexit').onclick=()=>coachButton(false);
 $('closeboard').onclick=()=>showSheet('boardbox',false);
 document.querySelectorAll('[data-board]').forEach(b=>b.onclick=()=>{ shownBoard=b.dataset.board; paintBoard(); });
 cv.addEventListener('pointerdown',e=>{
@@ -775,7 +835,7 @@ $('watch').onclick=dismissIntro;
 $('help').onclick=()=>openIntro(false);
 addEventListener('keydown',e=>{
   if(introOpen){
-    if(e.key==='Escape'){ const sheet=['badgebox','boardbox'].find(id=>$(id).classList.contains('show')); if(sheet) showSheet(sheet,false); else dismissIntro(); }
+    if(e.key==='Escape'){ const sheet=['badgebox','boardbox','juncbox'].find(id=>$(id).classList.contains('show')); if(sheet) showSheet(sheet,false); else dismissIntro(); }
     return;
   }
   /* typing a name must not play the game; the volume slider only keeps its arrow keys */

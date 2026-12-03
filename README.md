@@ -5,6 +5,9 @@ A browser game about running one very busy Dhaka junction. An AI officer plays w
 ## Features
 
 - Rickshaws, CNGs, cars, bikes, buses, pushcarts and ambulances, driving on the left
+- A fire brigade that only crosses when both crossing roads are red
+- Four junctions (Para'r Mor, Farmgate, Shahbag, Mohakhali) with their own traffic, unlocked by scoring well
+- A one-minute guided practice shift
 - A traffic police officer with a whistle that breaks up arguments
 - VIP road closures and monsoon rain
 - Easy, Normal and Hard levels, each with its own best score
@@ -47,6 +50,8 @@ No build step and no dependencies. Open `index.html` in a browser, or serve the 
 - `chaos.js`: cows, floods, hawkers, protests and choices
 - `modes.js`: the passing day, daily challenge, pop-ups and score card
 - `rewards.js`: badges, unlockable looks and the leaderboard
+- `junctions.js`: the named junctions and how each one's traffic differs
+- `tutorial.js`: the guided practice shift
 - `audio.js`: sound effects and music
 
 The game idea was inspired by self-playing browser games such as [Cinderwatch](https://github.com/kevintngo/cinderwatch). The code here was written from scratch.

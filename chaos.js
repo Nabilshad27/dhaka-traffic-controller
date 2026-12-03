@@ -8,6 +8,14 @@ function resetChaos(){
 }
 /* Roads nobody (except an ambulance) may enter from. */
 const blocked=a=>closed(a)||(!!cow&&cow.a===a&&cow.t>1.4&&!cow.leaving)||(!!protest&&protest.a===a);
+const emergency=c=>c.kind==='ambulance'||c.kind==='fire';
+/* A fire engine needs both crossing roads at red. */
+const crossRed=a=>APPS.every(x=>axis(x)===axis(a)||!signal[x]);
+function sendFire(a){
+  fireDue={a,plan:design('fire',chance.fire)};
+  announce('Fire Brigade!',NAMES[a]+' road: turn both crossing roads red.','#f87171');
+  say(line('fire')+' ('+NAMES[a]+')'); Sound.play('siren');
+}
 
 /* How much a vehicle is held back by water or a hawker at the window. */
 function drag(c){
@@ -142,7 +150,7 @@ function chaosTick(dt){
   choiceTick(dt);
   if(time>nextChaos&&!choice){
     if(!chaosBag.length){
-      chaosBag=['cow','hawk','tea','call','protest'];
+      chaosBag=['cow','hawk','tea','call','protest',...here().trouble];
       for(let i=chaosBag.length-1;i>0;i--){ const j=chance.chaos()*(i+1)|0; [chaosBag[i],chaosBag[j]]=[chaosBag[j],chaosBag[i]]; }
     }
     const name=chaosBag.pop();
@@ -254,6 +262,9 @@ function drawChaos(){
   if(cow) drawCow();
   if(march) drawMarch();
   for(const c of cars){
+    if(c.kind==='fire'&&c.s<=LINE+1&&!(signal[c.a]&&crossRed(c.a))){
+      const p=pose(c); tag(p.x,p.y-30,!signal[c.a]?'Fire! Green dorkar':(axis(c.a)==='NS'?'East + West':'North + South')+' bondho korun!','#fecaca');
+    }
     if(c.stall>0){ const p=pose(c); tag(p.x,p.y-24,'Start hoy na!','#bfe3ff'); }
     if(c.boss){ const p=pose(c); g.strokeStyle='#e5e7eb'; g.lineWidth=1.5; g.beginPath(); g.moveTo(p.x,p.y); g.lineTo(p.x,p.y-20); g.stroke(); box(p.x,p.y-20,14,9,1,'#006a4e'); dot(p.x+6,p.y-15.5,2.8,'#f42a41'); }
   }

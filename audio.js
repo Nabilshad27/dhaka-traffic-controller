@@ -107,4 +107,4 @@ const Sound=(()=>{
     toggleMusic(){ unlock(); musicOn=!musicOn; keep('dtc-music',musicOn); if(ctx) music.gain.value=musicOn?1:0; }
   };
 })();
-const HORNS={rickshaw:'bell',car:'car',bus:'bus',cng:'cng',bike:'bike',pushcart:'cart',ambulance:'car'};
+const HORNS={fire:'bus',rickshaw:'bell',car:'car',bus:'bus',cng:'cng',bike:'bike',pushcart:'cart',ambulance:'car'};

@@ -43,12 +43,14 @@ function paintBackground(){
     [['tarp',14,14],['stairs',66,10],['dish',50,46]]
   ];
   const walls=['#c4725a','#4f8ca3','#d3a84f','#8b6aa0','#5fa07f','#bd6a79','#df9458','#6e86ad'];
-  const shops=[['চা স্টল','#b91c1c'],['মিষ্টি ঘর','#7c3aed'],['ফার্মেসি','#047857'],['বিরিয়ানি','#c2410c'],['মোবাইল','#1d4ed8'],['দর্জি','#a21caf'],['বই ঘর','#0f766e'],['ফলের দোকান','#4d7c0f']];
+  /* each junction has its own shop signs and paint */
+  const place=here(), colours=['#b91c1c','#7c3aed','#047857','#c2410c','#1d4ed8','#a21caf','#0f766e','#4d7c0f'];
+  const shops=place.shops.map((name,i)=>[name,colours[i]]);
   let n=0;
   for(const [ox,oy] of [[0,0],[464,0],[0,464],[464,464]]){
     for(let r=0;r<2;r++) for(let k=0;k<2;k++){
       const x=ox+8+k*122, y=oy+8+r*122, w=114, h=114, i=n++;
-      const wall=walls[(i*3)%walls.length], [name,col]=shops[(i+(i/8|0)*3)%shops.length];
+      const wall=walls[(i*3+place.paint)%walls.length],[name,col]=shops[(i+(i/8|0)*3)%shops.length];
       rr(x+7,y+9,w,h,7,'rgba(0,0,0,.38)');
       rr(x,y,w,h,6,wall);
       /* roof with a raised parapet */
