@@ -154,7 +154,7 @@ aside #take{font-size:23px}
   .stage{width:100%;max-width:720px;align-self:center}
   aside{display:contents}
   .levelcard{order:2}
-  .extras,#help{order:3}
+  .extras{order:3}
   /* On phones the choice sits under the road instead of covering it. */
   .stage .choice{position:static;margin-top:8px}
 }
@@ -180,7 +180,28 @@ aside #take{font-size:23px}
 .toast.show{transform:translate(-50%,0);visibility:visible}
 #badgelist li{opacity:.55}
 #badgelist li.won{opacity:1}
-#closebadges{width:100%;margin-top:16px;font-size:20px;padding:13px;background:#c6ff4d;color:#17240a;border-color:#c6ff4d}
+#closebadges,#closeboard{width:100%;margin-top:16px;font-size:20px;padding:13px;background:#c6ff4d;color:#17240a;border-color:#c6ff4d}
+#leaders{background:#b45309;border-color:#fbbf24}
+.intro .sheet h4{font-family:Bungee,"Baloo Da 2",cursive;font-weight:400;font-size:15px;color:#f9a8d4;margin-top:14px}
+#badgebar{background:#c6ff4d}
+#outfits{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+#outfits button{display:flex;flex-direction:column;align-items:center;border-width:2px;border-radius:14px;padding:6px 4px 8px;line-height:1.2}
+#outfits button.sel{border-color:#c6ff4d;background:#233017}
+#outfits button:disabled{cursor:default;opacity:.5}
+#outfits canvas{width:82px;height:90px}
+#badgelist em{font-style:normal;font-size:12px;color:#99f6e4}
+.meter{display:block;height:7px;border-radius:4px;background:#26343a;margin-top:5px;overflow:hidden}
+.meter u{display:block;height:100%;background:#5eead4}
+#badgelist small{font-size:12px;color:var(--muted)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.tabs button.sel{background:#c6ff4d;border-color:#c6ff4d;color:#17240a}
+.board{width:100%;border-collapse:collapse;margin-top:12px;font-weight:700;font-size:15px}
+.board th{font-size:12px;color:#99f6e4;text-transform:uppercase;letter-spacing:.06em;text-align:left;padding:4px 6px}
+.board td{padding:6px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.board tr.new td{background:#3b2a07;color:#fde047}
+#place{font-weight:800;font-size:17px;color:#fde047}
+#place:empty{display:none}
+.over{justify-content:safe center;overflow:auto}
 .over .row{width:100%;max-width:340px}
 #card{background:#fde047;color:#2a2000;border-color:#fde047}
 .name{width:100%;max-width:340px;font-weight:800;font-size:14px;color:#99f6e4}
@@ -200,7 +221,8 @@ aside #take{font-size:23px}
       <p id="rank"></p>
       <p id="quip"></p>
       <button class="primary" id="again" style="max-width:240px">Arekbar, boss<small>Try again</small></button>
-      <label class="name">Name on your score card<input type="text" id="pname" maxlength="24" placeholder="Apnar naam (optional)" autocomplete="off" spellcheck="false"></label>
+      <p id="place"></p>
+      <label class="name">Your name (leaderboard and score card)<input type="text" id="pname" maxlength="24" placeholder="Apnar naam (optional)" autocomplete="off" spellcheck="false"></label>
       <div class="row"><button id="card">Download score card</button><button id="share">Copy my score</button></div>
     </div>
     <div class="choice" id="choice" role="group" aria-labelledby="ctitle">
@@ -219,8 +241,7 @@ aside #take{font-size:23px}
     <div class="card"><span class="label">City tension</span><div class="bar"><i id="tension"></i></div></div>
     <div class="card levelcard"><span class="label">Difficulty (starts a new shift)</span>
       <div class="levels"><button data-l="easy">Easy</button><button data-l="normal">Normal</button><button data-l="hard">Hard</button></div>    </div>
-    <div class="extras"><button id="daily">Daily challenge</button><button id="badges">Badges</button></div>
-    <button id="help">How to play</button>
+    <div class="extras"><button id="daily">Daily challenge</button><button id="badges">Badges</button><button id="leaders">Leaderboard</button><button id="help">How to play</button></div>
   </aside>
   <aside class="right">
     <div class="card">
@@ -265,8 +286,21 @@ aside #take{font-size:23px}
   <div class="sheet">
     <h3 id="badgeTitle">Badges</h3>
     <p id="badgecount"></p>
+    <div class="bar"><i id="badgebar"></i></div>
+    <h4>Rewards: Moti bhai's looks</h4>
+    <div id="outfits"></div>
+    <h4>All badges</h4>
     <ol id="badgelist"></ol>
     <button id="closebadges">Back to the road</button>
+  </div>
+</div>
+<div class="intro" id="boardbox" role="dialog" aria-modal="true" aria-labelledby="boardTitle">
+  <div class="sheet">
+    <h3 id="boardTitle">Leaderboard</h3>
+    <p id="boardnote"></p>
+    <div class="tabs"><button data-board="easy">Easy</button><button data-board="normal">Normal</button><button data-board="hard">Hard</button><button data-board="daily">Today</button></div>
+    <table class="board"><thead><tr><th>#</th><th>Name</th><th>Score</th><th>Time</th><th>Date</th></tr></thead><tbody id="boardrows"></tbody></table>
+    <button id="closeboard">Back to the road</button>
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -278,6 +312,7 @@ aside #take{font-size:23px}
 <script src="turns.js"></script>
 <script src="chaos.js"></script>
 <script src="modes.js"></script>
+<script src="rewards.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -288,6 +323,7 @@ const SIZE=720, MID=360, HALF=92, BOX_IN=MID-HALF, BOX_OUT=MID+HALF, LINE=BOX_IN
 cv.width=cv.height=SIZE*RES; g.setTransform(RES,0,0,RES,0,0);
 const APPS=['N','E','S','W'];
 const NAMES={N:'North',E:'East',S:'South',W:'West'};
+const NAMES_LEVEL={easy:'Easy',normal:'Normal',hard:'Hard'};
 const KINDS={
   rickshaw:{len:36,w:22,v:48,acc:60,weight:.27,push:false},
   cng:     {len:34,w:22,v:84,acc:100,weight:.23,push:false},
@@ -314,7 +350,7 @@ const closed=a=>!!vip&&vip.a===a&&vip.warn<=0;
 
 let queue, ambulanceDue;
 function reset(keepMode){
-  seedRun();
+  seedRun(); saveLifetime();
   vip=null; nextVip=60; rain=0; nextRain=40; whistleCd=0; whistleFx=0; floaters=[]; shake=0;
   cars=[]; bubbles=[]; signal={N:false,E:false,S:false,W:false};
   score=0; time=0; tension=0; backlog={N:0,E:0,S:0,W:0}; queue={N:[],E:[],S:[],W:[]};
@@ -427,6 +463,7 @@ function step(dt){
   cars=cars.filter(c=>{
     if(c.s-c.len<SIZE) return true;
     cheer(); score+=multiplier(); tension-=.35;
+    if(!ai) lifetime.cars++;
     if(c.boss){ score+=15; pop(MID,MID-96,'+15 Boro sir','#fde047'); }
     if(c.kind==='ambulance'){
       if(c.age<17){ score+=5; tension-=12; Sound.play('bonus'); pop(MID,MID-90,'+5 Ambulance!','#4ade80'); say(line('saved')+' +5'); if(++ambulances>=3) award('ambulance'); }
@@ -480,6 +517,7 @@ function useWhistle(){
     return;
   }
   loud.forEach(c=>c.argue=0);
+  if(!ai){ lifetime.whistled+=loud.length; saveLifetime(); }
   tension=Math.max(0,tension-6); whistleCd=WHISTLE_WAIT; whistle();
   bubbles=[{x:MID,y:MID,t:1.4,text:line('bubble')}];
   say(line('whistle'));
@@ -519,6 +557,7 @@ function takeOver(){
 function handBack(){
   if(over||daily){ ai=true; reset(true); return; }
   if(score>best){ best=score; try{localStorage.setItem(bestKey(),best)}catch(e){} }
+  addToBoard(); saveLifetime();
   ai=true; aiAxis=null; aiTimer=0; if(!call) setSignals(null);
   if(choice) choice.age=0;
   say(line('aiStart')); Sound.play('bell'); ui();
@@ -561,6 +600,9 @@ function end(){
   const record=!ai&&score>best;
   if(record){ best=score; try{localStorage.setItem(bestKey(),best)}catch(e){} }
   if(daily) award('daily');
+  const place=addToBoard(); saveLifetime();
+  $('place').textContent=place?'#'+place+' on '+(daily?"today's challenge":'the '+NAMES_LEVEL[level])+' leaderboard':'';
+  if(!ai) shownBoard=daily?'daily':level;
   choice=null; paintChoice();
   $('final').textContent=(ai?'The AI officer':'You')+' scored '+score+' in '+clock(time-since)+'. Best streak '+bestStreak+'.'+(record?' New best!':'');
   const rank=rankFor(score,level);
@@ -691,15 +733,19 @@ $('c3').onclick=()=>pick(2);
 $('card').onclick=saveCard;
 /* The name stays on this device for next time. */
 try{ $('pname').value=localStorage.getItem('dtc-name')||''; }catch(e){}
-$('pname').oninput=()=>{ try{ localStorage.setItem('dtc-name',$('pname').value.trim()); }catch(e){} };
+$('pname').oninput=()=>{ try{ localStorage.setItem('dtc-name',$('pname').value.trim()); }catch(e){} renameEntry(); };
 $('pname').onkeydown=e=>{ if(e.key==='Enter'&&!e.isComposing) saveCard(); };
-function showBadges(on){
-  if(on){ resumePaused=paused; setPaused(true); paintBadges(); } else setPaused(resumePaused);
-  introOpen=on; $('badgebox').classList.toggle('show',on); document.querySelector('.app').inert=on;
-  if(on) $('closebadges').focus();
+/* Badges and the leaderboard open over a paused game. */
+function showSheet(id,on){
+  if(on){ resumePaused=paused; setPaused(true); } else setPaused(resumePaused);
+  introOpen=on; $(id).classList.toggle('show',on); document.querySelector('.app').inert=on;
+  if(on){ $(id).scrollTop=0; $(id).querySelector('[id^=close]').focus({preventScroll:true}); }
 }
-$('badges').onclick=()=>showBadges(true);
-$('closebadges').onclick=()=>showBadges(false);
+$('badges').onclick=()=>{ paintBadges(); showSheet('badgebox',true); };
+$('closebadges').onclick=()=>showSheet('badgebox',false);
+$('leaders').onclick=()=>{ if(!over) shownBoard=daily?'daily':level; paintBoard(); showSheet('boardbox',true); };
+$('closeboard').onclick=()=>showSheet('boardbox',false);
+document.querySelectorAll('[data-board]').forEach(b=>b.onclick=()=>{ shownBoard=b.dataset.board; paintBoard(); });
 cv.addEventListener('pointerdown',e=>{
   const r=cv.getBoundingClientRect();
   const x=(e.clientX-r.left)/r.width*SIZE-MID, y=(e.clientY-r.top)/r.height*SIZE-MID;
@@ -728,7 +774,10 @@ $('start').onclick=()=>{ showIntro(false); ai=false; reset(true); };
 $('watch').onclick=dismissIntro;
 $('help').onclick=()=>openIntro(false);
 addEventListener('keydown',e=>{
-  if(introOpen){ if(e.key==='Escape'){ if($('badgebox').classList.contains('show')) showBadges(false); else dismissIntro(); } return; }
+  if(introOpen){
+    if(e.key==='Escape'){ const sheet=['badgebox','boardbox'].find(id=>$(id).classList.contains('show')); if(sheet) showSheet(sheet,false); else dismissIntro(); }
+    return;
+  }
   /* typing a name must not play the game; the volume slider only keeps its arrow keys */
   if(e.target.tagName==='INPUT'&&(e.target.type==='text'||e.code.startsWith('Arrow'))) return;
   if(e.ctrlKey||e.metaKey||e.altKey) return;

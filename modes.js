@@ -1,5 +1,5 @@
 'use strict';
-/* A day in the life of the junction, the daily challenge, badges and the score card picture. */
+/* A day in the life of the junction, the daily challenge, pop-ups and the score card picture. */
 const DAY_LENGTH=150;
 /* at = minutes after midnight on the junction clock. */
 const PHASES=[
@@ -68,42 +68,6 @@ function drawBanner(){
   g.font='400 30px Bungee,"Baloo Da 2",cursive'; g.fillStyle=b.color; g.fillText(b.title,0,-5,w-30);
   g.font='700 17px "Baloo Da 2",sans-serif'; g.fillStyle='#fff'; g.fillText(b.sub,0,31,w-30);
   g.restore();
-}
-
-/* ---------- badges ---------- */
-const BADGES=[
-  ['ambulance','🚑','Ambulance Hero','Get 3 ambulances through quickly in one shift'],
-  ['combo','🔥','Ki Control, Mama','Reach a 40 vehicle streak'],
-  ['cow','🐄','Goru Bondhu','Whistle a cow off the road'],
-  ['union','🤝','Union Leader','End a rickshaw michil by talking or sending Moti bhai'],
-  ['brave','📞','Shahoshi Sergeant','Refuse Boro sir and get away with it'],
-  ['clean','🕊️','Shanti Junction','Go 60 seconds without an argument'],
-  ['marathon','⏱️','Jam er Baba','Last 3 minutes in one shift'],
-  ['legend','🏆','Dhaka Legend','Score 600 in one shift'],
-  ['eid','🌙','Eid Survivor','Get through the Eid shopping rush'],
-  ['daily','📅','Roj Hajira','Finish a daily challenge']
-];
-let earned=[];
-try{ earned=JSON.parse(localStorage.getItem('dtc-badges'))||[]; }catch(e){}
-let ambulances=0;
-function award(id){
-  if(ai||earned.includes(id)) return;
-  earned.push(id);
-  try{ localStorage.setItem('dtc-badges',JSON.stringify(earned)); }catch(e){}
-  const b=BADGES.find(x=>x[0]===id);
-  const toast=$('toast'); toast.textContent=b[1]+' Badge: '+b[2]; toast.classList.add('show');
-  clearTimeout(award.timer); award.timer=setTimeout(()=>toast.classList.remove('show'),3500);
-  Sound.play('bonus');
-}
-function badgeTick(dt){
-  quiet+=dt;
-  if(quiet>=60) award('clean');
-  if(time-since>=180) award('marathon');
-  if(score>=600) award('legend');
-}
-function paintBadges(){
-  $('badgecount').textContent=earned.length+' of '+BADGES.length+' earned';
-  $('badgelist').innerHTML=BADGES.map(([id,icon,name,how])=>'<li class="'+(earned.includes(id)?'won':'')+'"><i aria-hidden="true">'+(earned.includes(id)?icon:'🔒')+'</i><span><b>'+name+'</b>'+how+'</span></li>').join('');
 }
 
 /* ---------- score card picture ---------- */

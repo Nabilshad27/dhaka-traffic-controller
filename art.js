@@ -30,8 +30,8 @@ function limb(x1,y1,x2,y2,x3,y3,col){
   dot(x3,y3,3.6,'#fff');
 }
 /* A front-facing officer, drawn around (0,0) = centre of the podium. */
-function figure(pose,t,mood,wet,onFoot){
-  const shirt=wet?'#facc15':'#eef3f8', vest=wet?'#eab308':'#b6f23c';
+function figure(pose,t,mood,wet,onFoot,look=outfit()){
+  const shirt=wet?'#facc15':look.shirt||'#eef3f8', vest=wet?'#eab308':look.vest;
   const skin=mood>70?'#d9775a':'#c08560';
   g.fillStyle='rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(3,onFoot?18:24,onFoot?13:22,onFoot?5:8,0,0,7); g.fill();
   if(!onFoot){
@@ -60,10 +60,11 @@ function figure(pose,t,mood,wet,onFoot){
   }
   dot(0,-24,8.5,skin);
   dot(-3,-25,1.4,'#111'); dot(3,-25,1.4,'#111');
+  if(look.shades){ box(-7,-28,6,5,2,'#0b0e11'); box(1,-28,6,5,2,'#0b0e11'); g.fillStyle='#0b0e11'; g.fillRect(-9,-27,18,1.4); g.fillStyle='rgba(255,255,255,.55)'; g.fillRect(-5.5,-27,2,1.2); g.fillRect(2.5,-27,2,1.2); }
   g.strokeStyle='#20130c'; g.lineWidth=2.2; g.beginPath(); g.moveTo(-5,-20.5); g.quadraticCurveTo(0,-23,5,-20.5); g.stroke();
   if(pose==='whistle'){ box(-2,-20,7,4,2,'#cbd5e1'); }
   else if(mood>55){ dot(0,-18,2,'#3b0d0d'); }
-  box(-9.5,-33,19,6,3,'#17224a'); box(-7,-37,14,6,3,'#22306b'); box(-10,-28.5,20,2.5,1,'#0b1026');
+  box(-9.5,-33,19,6,3,look.cap[0]); box(-7,-37,14,6,3,look.cap[1]); box(-10,-28.5,20,2.5,1,'#0b1026');
   dot(0,-32,2.2,'#fbbf24');
   if(mood>45){ const k=(t*1.5)%1; g.globalAlpha=1-k; dot(11,-29+k*10,2.4,'#7dd3fc'); g.globalAlpha=1; }
   g.lineCap='butt';
