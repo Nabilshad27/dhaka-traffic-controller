@@ -2,6 +2,8 @@
 
 A browser game about running Mohakhali, one very busy Dhaka junction. An AI officer plays when the page opens, and you can take over at any time.
 
+**Play it here: https://dhaka-traffic-controller.vercel.app**
+
 ## Features
 
 - Rickshaws, CNGs, cars, bikes, buses, pushcarts and ambulances, driving on the left
