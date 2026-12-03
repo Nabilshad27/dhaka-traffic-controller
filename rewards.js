@@ -132,17 +132,25 @@ function renameEntry(){
   const entry=(boards[lastEntry.key]||[]).find(e=>e.id===lastEntry.id);
   if(entry){ entry.name=playerName(); writeSaved('dtc-board',boards); }
 }
+/* Writes the rows as text, so a name can never be read as markup. */
+function fillBoard(list,isMine){
+  const rows=$('boardrows'); rows.textContent='';
+  list.forEach((e,i)=>{
+    const row=rows.insertRow();
+    if(isMine(e)) row.className='new';
+    for(const value of [['🥇','🥈','🥉'][i]||i+1,e.name,e.score,clock(e.time),e.date]) row.insertCell().textContent=value;
+  });
+}
 function paintBoard(){
   const key=shownBoard==='daily'?'daily-'+today():shownBoard, list=boards[key]||[];
   document.querySelectorAll('[data-board]').forEach(b=>{
     const on=b.dataset.board===shownBoard; b.className=on?'sel':''; b.setAttribute('aria-pressed',on);
   });
-  const rows=$('boardrows'); rows.textContent='';
-  list.forEach((e,i)=>{
-    const row=rows.insertRow();
-    if(lastEntry&&e.id===lastEntry.id) row.className='new';
-    for(const value of [['🥇','🥈','🥉'][i]||i+1,e.name,e.score,clock(e.time),e.date]) row.insertCell().textContent=value;
+  document.querySelectorAll('[data-scope]').forEach(b=>{
+    const on=b.dataset.scope===boardScope; b.className=on?'sel':''; b.setAttribute('aria-pressed',on);
   });
+  if(boardScope==='world'){ paintWorld(); return; }
+  fillBoard(list,e=>!!lastEntry&&e.id===lastEntry.id);
   $('boardnote').textContent=list.length?'Best shifts played on this device.':shownBoard==='daily'?'Nobody has finished today\'s challenge yet.':'No shifts here yet. Take over from Moti bhai and set the first score.';
 }
 addEventListener('pagehide',saveLifetime);

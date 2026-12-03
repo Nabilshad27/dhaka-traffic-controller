@@ -24,6 +24,9 @@ A browser game about running Mohakhali, one very busy Dhaka junction. An AI offi
 - Fourteen bronze, silver and gold badges whose points unlock new looks for Moti bhai
 - A leaderboard of the ten best shifts on your device, for each level and the daily challenge
 - A downloadable score card with your name on it
+- A world leaderboard, once a database is connected (see below)
+- Sharing that includes the game link, and a poster preview when the link is posted
+- A phone layout with the road and signals on one screen, and vibration on Android
 
 ## How to play
 
@@ -40,6 +43,12 @@ Let crossing traffic clear the middle before switching. If city tension fills up
 
 No build step and no dependencies. Open `index.html` in a browser, or serve the folder with any static server.
 
+## World leaderboard
+
+The game works without it. To switch it on in Vercel, add an Upstash for Redis database to the project (Storage tab) and redeploy. The functions in `api/` read `KV_REST_API_URL` and `KV_REST_API_TOKEN` (or the `UPSTASH_REDIS_REST_` names), which the integration sets for you.
+
+Only shifts played from the start can be posted. Each needs a one-time ticket, and impossible scores are refused. This stops casual cheating, not a determined one; delete unwanted entries in the Upstash console (keys start with `dtc:board:`).
+
 ## Files
 
 - `index.html`: layout, game rules and the AI officer
@@ -53,5 +62,6 @@ No build step and no dependencies. Open `index.html` in a browser, or serve the 
 - `rewards.js`: badges, unlockable looks and the leaderboard
 - `tutorial.js`: the guided practice shift
 - `audio.js`: sound effects and music
+- `online.js` and `api/`: the world leaderboard
 
 The game idea was inspired by self-playing browser games such as [Cinderwatch](https://github.com/kevintngo/cinderwatch). The code here was written from scratch.

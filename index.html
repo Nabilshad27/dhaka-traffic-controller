@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dhaka Traffic Controller</title>
 <meta name="description" content="Run a busy Dhaka junction. Watch the AI officer, then take over.">
+<!-- the picture and words shown when the link is posted on Facebook, Messenger and the like -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dhaka-traffic-controller.vercel.app/">
+<meta property="og:title" content="Dhaka Traffic Controller · Jam Charbe Na">
+<meta property="og:description" content="Run Mohakhali junction. Rickshaws, buses, VIPs, cows. Can you stop the total jam?">
+<meta property="og:image" content="https://dhaka-traffic-controller.vercel.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The game's four-way junction beside the title Jam Charbe Na">
+<meta name="twitter:card" content="summary_large_image">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@400;500;700;800&family=Bungee&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0b0e11;--panel:#12181c;--line:#26343a;--ink:#f2f6f5;--muted:#a9b8b5;--blue:#5aa9ff;--sun:#fde68a;--go:#4ade80;--stop:#ff6b6b}
@@ -205,6 +215,12 @@ aside #take{font-size:23px}
 #place:empty{display:none}
 .over{justify-content:safe center;overflow:auto}
 #practice{background:#4d7c0f;border-color:#c6ff4d}
+#post{width:100%;max-width:340px;flex:none;background:#ff3d8b;color:#fff;border-color:#ff3d8b;font-size:17px;font-weight:800}
+#post[hidden],#postnote:empty{display:none}
+#post:disabled{opacity:.6;cursor:default}
+#postnote{font-weight:700;font-size:13px;color:#99f6e4;max-width:340px}
+.tabs.scopes{grid-template-columns:1fr 1fr}
+.tabs.scopes+.tabs{margin-top:6px}
 .extras #help{grid-column:1/-1}
 #closeboard{width:100%;margin-top:16px;font-size:20px;padding:13px;background:#c6ff4d;color:#17240a;border-color:#c6ff4d}
 #coach{border-color:#fde047;padding:9px 14px 11px}
@@ -245,6 +261,71 @@ aside #take{font-size:23px}
 .name input{display:block;width:100%;margin-top:4px;font:700 18px "Baloo Da 2",sans-serif;text-align:center;color:#fff;background:#12103a;border:2px solid #5eead4;border-radius:12px;padding:9px 12px}
 .name input:focus{outline:2px solid #fde047;outline-offset:1px}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
+/* quick taps must not zoom the page */
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media (pointer:coarse){.pad small{display:none}}
+/* Phones held upright: the road, the score and the signals share one screen. */
+@media (max-width:600px) and (orientation:portrait){
+  body{padding:6px 8px 24px}
+  .app{gap:6px;align-items:stretch}
+  header{justify-content:center}
+  header .tag{display:none}
+  h1{font-size:clamp(15px,4.9vw,22px);line-height:1.2;text-shadow:2px 2px 0 #4c1d95}
+  h1 em{text-shadow:2px 2px 0 #ff3d8b}
+  .stage{max-width:max(240px,min(100%,calc(100vh - 400px)));max-width:max(240px,min(100%,calc(100svh - 400px)))}
+  .left .stats{order:1}
+  .left .tensioncard{order:2}
+  .right .card{order:3;padding:7px}
+  .right .card>.label{display:none}
+  .pad{margin-top:0;gap:6px}
+  .pad button{min-height:50px;font-size:18px;touch-action:manipulation}
+  .right .row{margin-top:6px;gap:6px}
+  #ns,#ew{min-height:44px}
+  #whistle{margin-top:6px;min-height:48px;font-size:18px}
+  .left .card:not(.stats):not(.tensioncard){order:4}
+  .left .levelcard{order:5}
+  .left .extras{order:6}
+  aside .extras button{min-height:46px}
+  /* cards that need an answer float over the top, so the signals stay put */
+  .stage .choice{position:fixed;left:8px;right:8px;top:6px;bottom:auto;margin:0;z-index:6}
+  .stage .over{position:fixed;inset:0;border-radius:0;z-index:7;background:rgba(6,9,11,.95)}
+}
+@media (max-width:600px) and (orientation:portrait) and (max-height:700px){
+  .stage{max-width:max(240px,min(100%,calc(100vh - 378px)));max-width:max(240px,min(100%,calc(100svh - 378px)))}
+  .pad button{min-height:44px;font-size:17px}
+  #ns,#ew{min-height:40px}
+  #whistle{min-height:42px}
+}
+/* On a phone, score, time, best and tension each take a single slim line. */
+@media (max-width:600px) and (orientation:portrait),(orientation:landscape) and (max-height:520px) and (max-width:1000px){
+  .left .stats{padding:4px;gap:5px}
+  .stats>div{display:flex;justify-content:center;align-items:center;gap:5px;padding:1px 2px;border-bottom-width:3px}
+  .stats b{font-size:16px;line-height:1.5}
+  .stats .label{font-size:10px;line-height:1.1;letter-spacing:0}
+  .left .tensioncard{padding:4px 10px;display:flex;align-items:center;gap:8px}
+  .tensioncard .label{font-size:11px;white-space:nowrap}
+  .tensioncard .bar{flex:1;margin:0;height:14px}
+}
+/* Phones held sideways: the road on the left, the signals beside it. */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1000px){
+  body{padding:6px 8px}
+  .app{display:grid;grid-template-columns:calc(100vh - 12px) minmax(0,1fr);grid-template-columns:calc(100svh - 12px) minmax(0,1fr);grid-auto-rows:max-content;gap:6px;max-width:none}
+  header{display:none}
+  .stage{grid-column:1;grid-row:1/span 12;position:sticky;top:6px;align-self:start;max-width:none}
+  aside{display:contents}
+  .left>*,.right>*{grid-column:2;grid-row:auto}
+  .left .stats{order:-3}
+  .left .tensioncard{order:-2}
+  .right .card{order:-1;padding:6px}
+  .right .card>.label,.pad small{display:none}
+  .pad{margin-top:0;gap:5px}
+  .pad button{min-height:42px;font-size:16px;padding:4px}
+  #ns,#ew{min-height:40px;padding:4px}
+  .right .row{margin-top:5px}
+  #whistle{margin-top:5px;min-height:40px}
+  .stage .choice{position:fixed;left:auto;right:8px;top:6px;bottom:auto;width:min(320px,45vw);margin:0;z-index:6}
+  .stage .over{position:fixed;inset:0;border-radius:0;z-index:7;background:rgba(6,9,11,.95)}
+}
 </style>
 </head>
 <body>
@@ -259,6 +340,8 @@ aside #take{font-size:23px}
       <p id="quip"></p>
       <button class="primary" id="again" style="max-width:240px">Arekbar, boss<small>Try again</small></button>
       <p id="place"></p>
+      <button id="post" hidden>Post to the world leaderboard</button>
+      <p id="postnote" aria-live="polite"></p>
       <label class="name">Your name (leaderboard and score card)<input type="text" id="pname" maxlength="24" placeholder="Apnar naam (optional)" autocomplete="off" spellcheck="false"></label>
       <div class="row"><button id="card">Download score card</button><button id="share">Copy my score</button></div>
     </div>
@@ -279,7 +362,7 @@ aside #take{font-size:23px}
       <div><b id="time">0:00</b><span class="label">Time</span></div>
       <div><b id="best">0</b><span class="label">Your best</span></div>
     </div>
-    <div class="card"><span class="label">City tension</span><div class="bar"><i id="tension"></i></div></div>
+    <div class="card tensioncard"><span class="label">City tension</span><div class="bar"><i id="tension"></i></div></div>
     <div class="card levelcard"><span class="label">Difficulty (starts a new shift)</span>
       <div class="levels"><button data-l="easy">Easy</button><button data-l="normal">Normal</button><button data-l="hard">Hard</button></div>    </div>
     <div class="extras"><button id="daily">Daily challenge</button><button id="badges">Badges</button><button id="leaders">Leaderboard</button><button id="practice">Practice</button><button id="help">How to play</button></div>
@@ -341,6 +424,7 @@ aside #take{font-size:23px}
     <h3 id="boardTitle">Leaderboard</h3>
     <p id="boardnote"></p>
 
+    <div class="tabs scopes" id="scopes" hidden><button data-scope="device">This device</button><button data-scope="world">Everyone</button></div>
     <div class="tabs"><button data-board="easy">Easy</button><button data-board="normal">Normal</button><button data-board="hard">Hard</button><button data-board="daily">Today</button></div>
     <table class="board"><thead><tr><th>#</th><th>Name</th><th>Score</th><th>Time</th><th>Date</th></tr></thead><tbody id="boardrows"></tbody></table>
     <button id="closeboard">Back to the road</button>
@@ -356,6 +440,7 @@ aside #take{font-size:23px}
 <script src="chaos.js"></script>
 <script src="modes.js"></script>
 <script src="rewards.js"></script>
+<script src="online.js"></script>
 
 <script src="tutorial.js"></script>
 <script>
@@ -380,6 +465,10 @@ const KINDS={
   fire:{len:76,w:30,v:140,acc:125,weight:0,push:false}
 };
 const label=(main,hint)=>main+'<small>'+hint+'</small>';
+/* A finger rather than a mouse. */
+const touch=()=>matchMedia('(pointer:coarse)').matches;
+/* A short shake of the phone, only while you are the one on duty and sound effects are on. */
+function buzz(pattern){ if(!ai&&Sound.sfxOn&&touch()&&navigator.vibrate) try{ navigator.vibrate(pattern); }catch(e){} }
 let cartTalk=0, panicked=false;
 let cars, signal, score, time, tension, backlog, ai, aiAxis, aiTimer, over=false, paused=false, nextAmb, bubbles, nid=0;
 let best=0, honkWait=0, sirenWait=0, msgTimer=0, since=0;
@@ -395,7 +484,7 @@ const closed=a=>!!vip&&vip.a===a&&vip.warn<=0;
 
 let queue, ambulanceDue, fireDue, nextFire, restartTimer;
 function reset(keepMode){
-  clearTimeout(restartTimer); seedRun(); saveLifetime();
+  clearTimeout(restartTimer); seedRun(); saveLifetime(); worldReset();
   tutorial=null; bgCache=null; paintCoach();
   fireDue=null; nextFire=75;
   vip=null; nextVip=60; rain=0; nextRain=40; whistleCd=0; whistleFx=0; floaters=[]; shake=0;
@@ -453,6 +542,7 @@ const crossInBox=ax=>cars.some(c=>axis(c.a)!==ax&&inBox(c));
 
 function step(dt){
   if(over||paused||introOpen) return;
+  worldTick();
   time+=dt;
   const L=LEVELS[level], rate=tutorial?.45:Math.min(4,(L.base+time*L.ramp)*dayTick());
   runEvents(dt); chaosTick(dt); badgeTick(dt); tutorialTick(dt);
@@ -511,7 +601,7 @@ function step(dt){
       p.argue=Math.max(p.argue,row); q.argue=Math.max(q.argue,row);
       tension+=7*warmup(); breakStreak();
       bubbles.push({x:(A.x+A.w/2+B.x+B.w/2)/2,y:(A.y+A.h/2+B.y+B.h/2)/2,t:2.2,text:line('shout')});
-      Sound.play('argue'); shake=.35; say(line('argue'));
+      Sound.play('argue'); buzz(90); shake=.35; say(line('argue'));
     }
   }
   for(const c of cars) if(c.turn) finishTurn(c);
@@ -622,7 +712,7 @@ function runAI(dt){
 /* Take the junction from Moti bhai in the middle of his shift. The road stays; your score and time start at zero. */
 function takeOver(){
   if(over||daily||tutorial){ ai=false; reset(true); return; }
-  ai=false; since=time; score=0; streak=0; bestStreak=0; quiet=0; ambulances=0; floaters=[];
+  ai=false; since=time; worldReset(); score=0; streak=0; bestStreak=0; quiet=0; ambulances=0; floaters=[];
   if(choice) choice.age=0;
   loadBest(); say(line('youStart')); pop(MID,MID-96,'Duty apnar!','#4ade80'); Sound.play('bell'); ui();
 }
@@ -630,7 +720,7 @@ function handBack(){
   if(over||daily||tutorial){ ai=true; reset(true); return; }
   if(score>best){ best=score; try{localStorage.setItem(bestKey(),best)}catch(e){} }
   addToBoard(); saveLifetime();
-  ai=true; aiAxis=null; aiTimer=0; if(!call) setSignals(null);
+  ai=true; worldReset(); aiAxis=null; aiTimer=0; if(!call) setSignals(null);
   if(choice) choice.age=0;
   say(line('aiStart')); Sound.play('bell'); ui();
 }
@@ -670,7 +760,7 @@ function paintPad(){
   });
 }
 function end(){
-  over=true; Sound.play('jam');
+  over=true; Sound.play('jam'); buzz([220,110,220]);
   const record=!ai&&score>best;
   if(record){ best=score; try{localStorage.setItem(bestKey(),best)}catch(e){} }
   if(daily) award('daily');
@@ -682,7 +772,7 @@ function end(){
   const rank=rankFor(score,level);
   $('rank').textContent=(ai?'AI rank: ':'Apnar rank: ')+rank[1];
   $('quip').textContent=line('jam')+' '+rank[2];
-  $('over').classList.add('show'); ui();
+  $('over').classList.add('show'); ui(); paintPost();
   if(ai) restartTimer=setTimeout(restartAI,5000);
 }
 /* The AI starts again by itself, but not while you are typing a name or reading a sheet. */
@@ -798,10 +888,17 @@ const soundLabels=()=>{ $('sfx').textContent='Effects: '+(Sound.sfxOn?'on':'off'
 $('sfx').onclick=()=>{ Sound.toggleSfx(); soundLabels(); Sound.play('bell'); };
 $('music').onclick=()=>{ Sound.toggleMusic(); soundLabels(); };
 soundLabels();
+const shareLabel=()=>touch()&&navigator.share?'Share my score':'Copy my score';
+$('share').textContent=shareLabel();
 $('share').onclick=async()=>{
   const text=(ai?'The AI officer':'I')+' scored '+score+' at Mohakhali junction, Dhaka ('+(daily?'daily challenge '+today():level)+') before the total jam. Rank: '+rankFor(score,level)[1]+'. Can you beat it?';
-  try{ await navigator.clipboard.writeText(text); $('share').textContent='Copied!'; }catch(e){ $('share').textContent=text; }
-  setTimeout(()=>$('share').textContent='Copy my score',3000);
+  /* phones open their own share menu; computers copy the words and the link */
+  if(touch()&&navigator.share){
+    try{ await navigator.share({title:'Dhaka Traffic Controller',text,url:SITE}); return; }
+    catch(e){ if(e.name==='AbortError') return; }
+  }
+  try{ await navigator.clipboard.writeText(text+' '+SITE); $('share').textContent='Copied!'; }catch(e){ $('share').textContent=text+' '+SITE; }
+  setTimeout(()=>$('share').textContent=shareLabel(),3000);
 };
 document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>flip(b.dataset.a));
 document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>setLevel(b.dataset.l));
@@ -811,6 +908,8 @@ $('c1').onclick=()=>pick(0);
 $('c2').onclick=()=>pick(1);
 $('c3').onclick=()=>pick(2);
 $('card').onclick=saveCard;
+$('post').onclick=postScore;
+document.querySelectorAll('[data-scope]').forEach(b=>b.onclick=()=>{ boardScope=b.dataset.scope; paintBoard(); });
 /* The name stays on this device for next time. */
 try{ $('pname').value=localStorage.getItem('dtc-name')||''; }catch(e){}
 $('pname').oninput=()=>{ try{ localStorage.setItem('dtc-name',$('pname').value.trim()); }catch(e){} renameEntry(); };

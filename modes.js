@@ -71,6 +71,8 @@ function drawBanner(){
 }
 
 /* ---------- score card picture ---------- */
+/* Where the game lives; printed on the score card and added to shared scores. */
+const SITE='https://dhaka-traffic-controller.vercel.app/';
 function scoreCard(){
   const c=document.createElement('canvas'); c.width=1080; c.height=1350;
   const main=g; g=c.getContext('2d');
@@ -95,7 +97,8 @@ function scoreCard(){
   text(String(score),905,170,'#fff','Bungee,cursive','#ff3d8b');
   text('points in '+clock(time-since)+' · best streak '+bestStreak,1030,40,'#e9fffb');
   text((daily?'Daily challenge '+today():PLACE.name+', '+level)+' · jammed at '+clockNow()+', day '+dayNumber(),1090,36,'#f9a8d4');
-  text(rank[2],1165,38,'#99f6e4');
+  text(rank[2],1158,36,'#99f6e4');
+  text('Khelun: '+SITE.replace(/^https:\/\/|\/$/g,''),1206,32,'#fde047');
   g=main;
   return c;
 }
