@@ -49,11 +49,18 @@ async function tooMany(run,req,what,limit){
   if(Number(n)===1) await run('EXPIRE',key,600);
   return Number(n)>limit;
 }
+/* Says why the board is off, without showing any setting's name or value. */
+function missing(){
+  const keys=Object.keys(process.env).filter(k=>process.env[k]);
+  if(keys.some(k=>/REST(_API)?_(URL|TOKEN)$/.test(k))) return 'only half of the address and token pair is set';
+  if(keys.some(k=>/(REDIS|KV)_URL$/.test(k))) return 'a Redis address is set, but not the Upstash REST address and token';
+  return 'no database settings reach this deployment';
+}
 /* Wraps a handler: answers 503 while no database is connected, and never leaks error details. */
 const handler=work=>async(req,res)=>{
   try{
     const run=store();
-    if(!run) return reply(res,503,{error:'off'});
+    if(!run) return reply(res,503,{error:'off',why:missing()});
     await work(req,res,run);
   }catch(e){
     console.error(e);
