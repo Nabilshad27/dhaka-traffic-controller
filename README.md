@@ -17,7 +17,7 @@ A browser game about running one very busy Dhaka junction. An AI officer plays w
 - Quick choices: Moti bhai's tea break, a VIP phone call, and a protest he can go and stop himself (press 1, 2 or 3; the road slows while you decide)
 - A day that moves from morning to night on the junction clock, with traffic changing as it goes
 - A daily challenge with the same traffic for everyone
-- Ten badges and a downloadable score card
+- Ten badges and a downloadable score card with your name on it
 
 ## How to play
 

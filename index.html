@@ -183,6 +183,9 @@ aside #take{font-size:23px}
 #closebadges{width:100%;margin-top:16px;font-size:20px;padding:13px;background:#c6ff4d;color:#17240a;border-color:#c6ff4d}
 .over .row{width:100%;max-width:340px}
 #card{background:#fde047;color:#2a2000;border-color:#fde047}
+.name{width:100%;max-width:340px;font-weight:800;font-size:14px;color:#99f6e4}
+.name input{display:block;width:100%;margin-top:4px;font:700 18px "Baloo Da 2",sans-serif;text-align:center;color:#fff;background:#12103a;border:2px solid #5eead4;border-radius:12px;padding:9px 12px}
+.name input:focus{outline:2px solid #fde047;outline-offset:1px}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
 </head>
@@ -197,6 +200,7 @@ aside #take{font-size:23px}
       <p id="rank"></p>
       <p id="quip"></p>
       <button class="primary" id="again" style="max-width:240px">Arekbar, boss<small>Try again</small></button>
+      <label class="name">Name on your score card<input type="text" id="pname" maxlength="24" placeholder="Apnar naam (optional)" autocomplete="off" spellcheck="false"></label>
       <div class="row"><button id="card">Download score card</button><button id="share">Copy my score</button></div>
     </div>
     <div class="choice" id="choice" role="group" aria-labelledby="ctitle">
@@ -314,7 +318,7 @@ function reset(keepMode){
   aiAxis=null; aiTimer=0; nextAmb=22; ambulanceDue=null; over=false; paused=false; nid=0;
   streak=0; bestStreak=0; quiet=0; ambulances=0; since=0; current=null; banners=[]; resetChaos(); loadBest();
   if(!keepMode) ai=true;
-  $('over').classList.remove('show'); $('pause').textContent='Pause';
+  $('over').classList.remove('show'); $('pname').blur(); $('pause').textContent='Pause';
   for(const a of APPS){ spawn(a,design()); cars[cars.length-1].s=60+chance.arrive()*160; }
   cartTalk=8; panicked=false;
   say(line(ai?'aiStart':'youStart'));
@@ -682,6 +686,10 @@ $('c1').onclick=()=>pick(0);
 $('c2').onclick=()=>pick(1);
 $('c3').onclick=()=>pick(2);
 $('card').onclick=saveCard;
+/* The name stays on this device for next time. */
+try{ $('pname').value=localStorage.getItem('dtc-name')||''; }catch(e){}
+$('pname').oninput=()=>{ try{ localStorage.setItem('dtc-name',$('pname').value.trim()); }catch(e){} };
+$('pname').onkeydown=e=>{ if(e.key==='Enter'&&!e.isComposing) saveCard(); };
 function showBadges(on){
   if(on){ resumePaused=paused; setPaused(true); paintBadges(); } else setPaused(resumePaused);
   introOpen=on; $('badgebox').classList.toggle('show',on); document.querySelector('.app').inert=on;
@@ -718,8 +726,8 @@ $('watch').onclick=dismissIntro;
 $('help').onclick=()=>openIntro(false);
 addEventListener('keydown',e=>{
   if(introOpen){ if(e.key==='Escape'){ if($('badgebox').classList.contains('show')) showBadges(false); else dismissIntro(); } return; }
-  /* a focused volume slider keeps its arrow keys; everything else still plays the game */
-  if(e.target.tagName==='INPUT'&&e.code.startsWith('Arrow')) return;
+  /* typing a name must not play the game; the volume slider only keeps its arrow keys */
+  if(e.target.tagName==='INPUT'&&(e.target.type==='text'||e.code.startsWith('Arrow'))) return;
   if(e.ctrlKey||e.metaKey||e.altKey) return;
   if(e.code==='KeyT'){ if(!e.repeat) toggleMode(); return; }
   const answer={Digit1:0,Numpad1:0,Digit2:1,Numpad2:1,Digit3:2,Numpad3:2}[e.code];

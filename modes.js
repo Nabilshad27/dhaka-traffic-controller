@@ -123,6 +123,8 @@ function scoreCard(){
   };
   text('DHAKA ROAD CINEMA PRESENTS',112,34,'#99f6e4');
   text('JAM CHARBE NA',208,92,'#c6ff4d','Bungee,cursive','#ff3d8b');
+  const name=$('pname').value.trim();
+  if(name) text(name,288,50,'#fff',null,'#4c1d95');
   g.save(); g.translate(540,525); g.scale(5.4,5.4); figure('whistle',time,20,false); g.restore();
   const rank=rankFor(score,level);
   text(rank[1].toUpperCase(),760,70,'#fde047','Bungee,cursive','#4c1d95');
