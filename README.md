@@ -15,14 +15,14 @@ A browser game about running Mohakhali, one very busy Dhaka junction. An AI offi
 - A movie-poster opening screen with how to play
 - Sergeant Moti bhai, witty Banglish commentary and end-of-shift ranks
 - Sound effects and background music generated in the browser, with a volume slider
-- Evening lighting, shopfronts with Bangla signs and pedestrians
+- Evening lighting and pedestrians, with sixteen different shopfronts under Bangla signs
 - Turning traffic with indicators, and a combo multiplier for keeping things calm
 - Cows on the road, waterlogging, street hawkers and rickshaw union protests, with pop-up warnings
 - Quick choices: Moti bhai's tea break, a VIP phone call, and a protest he can go and stop himself (press 1, 2 or 3; the road slows while you decide)
 - A day that moves from morning to night on the junction clock, with traffic changing as it goes
 - A daily challenge with the same traffic for everyone
 - Fourteen bronze, silver and gold badges whose points unlock new looks for Moti bhai
-- A leaderboard of the ten best shifts on your device, for each level and the daily challenge
+- A leaderboard that tags every shift with its difficulty, for all levels together or one at a time
 - A downloadable score card with your name on it
 - A world leaderboard, once a database is connected (see below)
 - Sharing that includes the game link, and a poster preview when the link is posted
@@ -54,6 +54,7 @@ Only shifts played from the start can be posted. Each needs a one-time ticket, a
 - `index.html`: layout, game rules and the AI officer
 - `lines.js`: commentary, officer moods and ranks
 - `scene.js`: buildings, road, pedestrians, trees, overhead wires and lighting
+- `shops.js`: the sixteen shopfronts
 - `vehicles.js`: vehicle art
 - `art.js`: officer, birds, exhaust and effects
 - `turns.js`: turning vehicles and the combo streak

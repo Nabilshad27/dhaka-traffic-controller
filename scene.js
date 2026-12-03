@@ -7,13 +7,13 @@ function seeded(n){ return ()=>(n=(n*16807)%2147483647)/2147483647; }
 /* The one junction the whole game is played on, and its name board in the corner of the road. */
 const PLACE={name:'Mohakhali',bn:'মহাখালী'};
 function drawPlace(){
-  const text=PLACE.name+' · '+PLACE.bn;
-  g.font='800 14px "Baloo Da 2","Nirmala UI",sans-serif'; g.textAlign='left'; g.textBaseline='middle';
-  const w=g.measureText(text).width+26;
-  box(12,46,w,26,13,'rgba(11,14,17,.85)'); g.fillStyle='#93c5fd'; g.fillText(text,25,60);
+  g.font='800 15px "Baloo Da 2","Nirmala UI",sans-serif'; g.textAlign='left'; g.textBaseline='middle';
+  const x=ai?130:96, w=g.measureText(PLACE.bn).width+24;
+  box(x,12,w,28,14,'rgba(11,14,17,.85)'); g.fillStyle='#93c5fd'; g.fillText(PLACE.bn,x+12,27);
 }
 
-const TREES=[[246,40],[246,132],[474,588],[474,680],[40,474],[132,474],[588,246],[680,246]];
+/* trees stand where they shade rooftops, never a shop sign */
+const TREES=[[252,26],[252,148],[468,490],[468,612],[30,470],[152,470],[576,470],[700,470]];
 const POLES=[[260,196],[460,196],[260,524],[460,524],[196,460],[196,260],[524,260],[524,460]];
 
 function offscreen(w,h){
@@ -44,50 +44,33 @@ function paintBackground(){
     tarp(x,y){ b.fillStyle='#1d78c1'; b.beginPath(); b.moveTo(x,y+2); b.lineTo(x+30,y); b.lineTo(x+34,y+20); b.lineTo(x+3,y+23); b.fill(); line([[x+4,y+6],[x+28,y+16]],'rgba(255,255,255,.35)',1.4); for(const [a,d] of [[2,3],[29,2],[31,19],[5,21]]) rr(x+a-2,y+d-2,5,4,1,'#8d6e63'); }
   };
   const roofs=[
-    [['tank',24,26,'#2f3e46'],['laundry',50,16],['ac',70,40]],
-    [['stairs',10,8],['dish',62,22],['garden',68,36]],
-    [['solar',12,12],['tank',80,24,'#1d4ed8'],['ac',46,38]],
-    [['garden',16,14],['tarp',62,18],['dish',50,46]],
-    [['ac',12,12],['ac',36,12],['tank',82,34,'#b91c1c'],['laundry',14,42]],
-    [['tarp',14,14],['stairs',66,10],['dish',50,46]]
+    [['tank',22,22,'#2f3e46'],['laundry',50,12],['ac',112,14]],
+    [['stairs',10,7],['dish',70,22],['garden',108,10]],
+    [['solar',10,10],['tank',74,22,'#1d4ed8'],['ac',112,14]],
+    [['garden',12,10],['tarp',66,9],['dish',128,22]],
+    [['ac',10,12],['ac',38,12],['tank',86,22,'#b91c1c'],['laundry',102,12]],
+    [['tarp',12,9],['stairs',74,7],['dish',130,22]]
   ];
   const walls=['#c4725a','#4f8ca3','#d3a84f','#8b6aa0','#5fa07f','#bd6a79','#df9458','#6e86ad'];
-  const shops=[['চা স্টল','#b91c1c'],['মিষ্টি ঘর','#7c3aed'],['ফার্মেসি','#047857'],['বিরিয়ানি','#c2410c'],['মোবাইল','#1d4ed8'],['দর্জি','#a21caf'],['বাস টার্মিনাল','#0f766e'],['ফলের দোকান','#4d7c0f']];
+  shopSpots=[];
   let n=0;
   for(const [ox,oy] of [[0,0],[464,0],[0,464],[464,464]]){
     for(let r=0;r<2;r++) for(let k=0;k<2;k++){
       const x=ox+8+k*122, y=oy+8+r*122, w=114, h=114, i=n++;
-      const wall=walls[(i*3)%walls.length],[name,col]=shops[(i+(i/8|0)*3)%shops.length];
       rr(x+7,y+9,w,h,7,'rgba(0,0,0,.38)');
-      rr(x,y,w,h,6,wall);
-      /* roof with a raised parapet */
-      rr(x+3,y+3,w-6,60,4,'rgba(255,255,255,.3)');
-      rr(x+7,y+7,w-14,52,2,'#9d948a');
-      fade(x+7,y+7,w-14,10,'rgba(0,0,0,.32)','rgba(0,0,0,0)');
-      b.fillStyle='rgba(0,0,0,.18)'; b.fillRect(x+7,y+7,5,52);
-      for(let p=0;p<46;p++){ b.fillStyle=rnd()<.5?'rgba(255,255,255,.1)':'rgba(0,0,0,.14)'; b.fillRect(x+9+rnd()*94,y+9+rnd()*46,2+rnd()*2,2); }
-      for(const [thing,a,d,extra] of roofs[(i*5)%roofs.length]) roofThings[thing](x+a,y+d,extra);
-      /* shopfront */
-      fade(x,y+62,w,52,'rgba(0,0,0,.12)','rgba(0,0,0,.42)');
-      rr(x+6,y+64,w-12,20,4,'#fdf6e3'); rr(x+8,y+66,w-16,16,3,col);
-      b.fillStyle='#fff'; b.font='800 12px "Baloo Da 2","Nirmala UI",sans-serif'; b.textAlign='center'; b.textBaseline='middle';
-      b.fillText(name,x+w/2,y+75,w-22);
-      for(let p=0;p<=w-20;p+=9) circ(x+10+p,y+64,1.1,'#fbbf24');
-      rr(x+8,y+96,w-16,16,2,'#3a2a20');
-      rr(x+11,y+98,34,14,1,'#ffd98a'); rr(x+69,y+98,34,14,1,'#ffd98a');
-      for(let p=0;p<10;p++) circ(x+15+(p%5)*6.5+(p>4?58:0),y+108-(p%3),2.6,['#ef4444','#facc15','#4ade80','#fb923c','#c084fc'][(p+i)%5]);
-      rr(x+49,y+99,16,13,1,'#6d4c41'); circ(x+61,y+106,1.2,'#fbbf24');
-      b.fillStyle='rgba(0,0,0,.28)'; b.fillRect(x+4,y+95,w-8,5);
-      for(let p=0;p<9;p++){
-        const aw=(w-8)/9, ax=x+4+p*aw;
-        b.fillStyle=p%2?'#fdf6e3':col; b.fillRect(ax,y+85,aw+.3,9);
-        b.beginPath(); b.arc(ax+aw/2,y+94,aw/2,0,Math.PI); b.fill();
-      }
-      fade(x+4,y+85,w-8,9,'rgba(255,255,255,.28)','rgba(0,0,0,.16)');
-      litSpots.push([x+28,y+105,30,.34],[x+86,y+105,30,.34],[x+w/2,y+74,46,.16]);
+      rr(x,y,w,h,6,walls[(i*3)%walls.length]);
+      /* a shallow roof with a raised parapet, leaving most of the block to the shop */
+      rr(x+3,y+3,w-6,35,4,'rgba(255,255,255,.3)');
+      rr(x+7,y+7,w-14,28,2,'#9d948a');
+      fade(x+7,y+7,w-14,7,'rgba(0,0,0,.32)','rgba(0,0,0,0)');
+      for(let p=0;p<24;p++){ b.fillStyle=rnd()<.5?'rgba(255,255,255,.1)':'rgba(0,0,0,.14)'; b.fillRect(x+9+rnd()*94,y+9+rnd()*22,2+rnd()*2,2); }
+      b.save(); b.translate(x+7,y+7); b.scale(.65,.65);
+      for(const [thing,a,d,extra] of roofs[(i*5)%roofs.length]) roofThings[thing](a,d,extra);
+      b.restore();
+      paintShop(b,x,y,i);
+      litSpots.push([x+30,y+90,36,.4],[x+84,y+90,36,.4],[x+w/2,y+54,54,.24]);
     }
   }
-
   /* footpath */
   b.fillStyle='#bdb5a6';
   b.fillRect(BOX_IN-16,0,HALF*2+32,SIZE); b.fillRect(0,BOX_IN-16,SIZE,HALF*2+32);
@@ -210,10 +193,7 @@ function scenery(){
   if(!bgCache) bgCache=paintBackground();
   g.drawImage(bgCache,0,0,SIZE,SIZE);
   walkers();
-  /* kettle steam over the tea stalls */
-  for(const [x,y] of [[26,92],[490,556]]) for(let i=0;i<3;i++){
-    const k=(time*.55+i/3)%1; dot(x+Math.sin(k*6+i)*4,y-k*24,2.5+k*4,'rgba(255,255,255,'+(.3*(1-k))+')');
-  }
+  shopLife();
   trees();
 }
 

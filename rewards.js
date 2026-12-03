@@ -111,7 +111,7 @@ function paintBadges(){
 
 /* ---------- leaderboard: the ten best shifts on this device, for each level ---------- */
 const BOARD_SIZE=10;
-let boards=readSaved('dtc-board',{}), lastEntry=null, shownBoard='normal';
+let boards=readSaved('dtc-board',{}), lastEntry=null, shownBoard='all';
 const boardKey=()=>daily?'daily-'+today():level;
 const playerName=()=>$('pname').value.trim()||'Naam nai';
 /* Returns the place taken (1 is the top), or 0 if the shift did not make the list. */
@@ -132,17 +132,26 @@ function renameEntry(){
   const entry=(boards[lastEntry.key]||[]).find(e=>e.id===lastEntry.id);
   if(entry){ entry.name=playerName(); writeSaved('dtc-board',boards); }
 }
-/* Writes the rows as text, so a name can never be read as markup. */
+const MODE_NAMES={easy:'Easy',normal:'Normal',hard:'Hard',daily:'Daily'};
+/* the boards behind a filter: "All" mixes every difficulty into one list */
+const modesShown=()=>shownBoard==='all'?Object.keys(MODE_NAMES):[shownBoard];
+const bestOf=(lists,most)=>lists.flat().sort((p,q)=>q.score-p.score).slice(0,most);
+const shortDay=date=>{ const d=new Date(date+'T00:00:00'); return isNaN(d)?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}); };
+/* Writes each shift as text, so a name can never be read as markup. */
 function fillBoard(list,isMine){
   const rows=$('boardrows'); rows.textContent='';
+  const add=(parent,tag,cls,text)=>{ const el=document.createElement(tag); if(cls) el.className=cls; if(text!==undefined) el.textContent=text; parent.appendChild(el); return el; };
   list.forEach((e,i)=>{
-    const row=rows.insertRow();
-    if(isMine(e)) row.className='new';
-    for(const value of [['🥇','🥈','🥉'][i]||i+1,e.name,e.score,clock(e.time),e.date]) row.insertCell().textContent=value;
+    const you=isMine(e), row=add(rows,'li',[['gold','silver','bronze'][i],you?'new':''].filter(Boolean).join(' '));
+    add(row,'span','rank',['🥇','🥈','🥉'][i]||i+1);
+    const who=add(row,'span','who');
+    add(who,'b','',e.name);
+    add(who,'small','',(you?'You · ':'')+'⏱ '+clock(e.time)+' · '+shortDay(e.date));
+    add(row,'span','lvl '+e.mode,MODE_NAMES[e.mode]);
+    add(add(row,'span','pts',e.score),'small','','points');
   });
 }
 function paintBoard(){
-  const key=shownBoard==='daily'?'daily-'+today():shownBoard, list=boards[key]||[];
   document.querySelectorAll('[data-board]').forEach(b=>{
     const on=b.dataset.board===shownBoard; b.className=on?'sel':''; b.setAttribute('aria-pressed',on);
   });
@@ -150,6 +159,7 @@ function paintBoard(){
     const on=b.dataset.scope===boardScope; b.className=on?'sel':''; b.setAttribute('aria-pressed',on);
   });
   if(boardScope==='world'){ paintWorld(); return; }
+  const list=bestOf(modesShown().map(mode=>(boards[mode==='daily'?'daily-'+today():mode]||[]).map(e=>({...e,mode}))),BOARD_SIZE);
   fillBoard(list,e=>!!lastEntry&&e.id===lastEntry.id);
   $('boardnote').textContent=list.length?'Best shifts played on this device.':shownBoard==='daily'?'Nobody has finished today\'s challenge yet.':'No shifts here yet. Take over from Moti bhai and set the first score.';
 }

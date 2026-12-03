@@ -10,7 +10,7 @@ async function api(path,body){
   return data;
 }
 if(location.protocol.startsWith('http'))
-  api('board?mode=normal').then(()=>{ worldOn=true; document.getElementById('scopes').hidden=false; }).catch(()=>{});
+  api('board?mode=normal').then(()=>{ worldOn=true; boardScope='world'; document.getElementById('scopes').hidden=false; }).catch(()=>{});
 
 /* A new shift, or a hand-over: whatever ticket there was no longer counts. */
 function worldReset(){ shift={asked:false,ticket:null,posted:null}; paintPost(); }
@@ -19,7 +19,8 @@ function worldTick(){
   if(!worldOn||shift.asked||ai||tutorial||since>15) return;
   shift.asked=true;
   const mine=shift;
-  api('ticket',{mode:daily?'daily':level,day:today()}).then(d=>{ mine.ticket=d.ticket; if(over) paintPost(); }).catch(()=>{});
+  mine.mode=daily?'daily':level;
+  api('ticket',{mode:mine.mode,day:today()}).then(d=>{ mine.ticket=d.ticket; if(over) paintPost(); }).catch(()=>{});
 }
 
 const WHY={ticket:'This shift is too old to post.',slow:'Too many tries. Wait a few minutes.',refused:'The leaderboard did not accept that score.'};
@@ -39,7 +40,7 @@ async function postScore(){
   $('post').disabled=true; $('postnote').textContent='Sending...';
   try{
     const done=await api('board',{ticket:mine.ticket,name:$('pname').value.trim(),score,time:Math.floor(time-since),streak:bestStreak});
-    mine.posted=done.rank?'You are number '+done.rank+' on the world leaderboard!':'Posted. Not high enough to be listed yet.';
+    mine.posted=done.rank?'You are number '+done.rank+' in the world on '+MODE_NAMES[mine.mode]+'!':'Posted. Not high enough to be listed yet.';
     mine.id=done.id;
   }catch(e){
     if(WHY[e.message]) mine.posted=WHY[e.message];
@@ -53,8 +54,12 @@ async function paintWorld(){
   const rows=$('boardrows'), note=$('boardnote'), asked=++worldAsk;
   rows.textContent=''; note.textContent='Loading...';
   try{
-    const {list}=await api('board?mode='+shownBoard+(shownBoard==='daily'?'&day='+today():''));
+    const lists=await Promise.all(modesShown().map(async mode=>{
+      const {list}=await api('board?mode='+mode+(mode==='daily'?'&day='+today():''));
+      return list.map(e=>({...e,mode}));
+    }));
     if(asked!==worldAsk||boardScope!=='world') return;
+    const list=bestOf(lists,20);
     fillBoard(list,e=>e.id===shift.id);
     note.textContent=list.length?'Best shifts from all players.':'Nobody is on this board yet. Be the first.';
   }catch(e){
