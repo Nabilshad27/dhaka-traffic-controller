@@ -76,7 +76,7 @@ const EVENTS={
     announce('Hawker alert!','Balloons at the '+NAMES[a]+' signal. Traffic slows.','#f9a8d4');
   },
   tea(){
-    const refuse=()=>{ whistleCd=Math.max(whistleCd,14); tension=Math.min(100,tension+5); say(line('teaNo')); };
+    const refuse=()=>{ whistleCd=Math.max(whistleCd,10); tension=Math.min(100,tension+5); say(line('teaNo')); };
     ask({title:'Cha break?',text:'Moti bhai: "Boss, ek cup cha kheye ashi?"',aiPick:1,fallback:refuse,options:[
       {label:'Jan, khan',hint:'Calmer city, wild signals',run:()=>{ tea={t:8,flip:0}; tension=Math.max(0,tension-18); say(line('teaYes')); }},
       {label:'Duty age',hint:'He sulks, slow whistle',run:refuse}
@@ -87,7 +87,7 @@ const EVENTS={
     const obey=()=>{ call={a,t:6}; for(const x of APPS) signal[x]=x===a; paintPad(); tension=Math.min(100,tension+12); spawn(a,{kind:'car',lane:0,speed:1.1,tint:'#0b0e11',turn:null,boss:true}); say(line('callObey')); };
     const refuse=()=>{
       if(chance.luck()<.55){ score+=15; pop(MID,MID-96,'+15 Shahosh!','#4ade80'); say(line('callBrave')); award('brave'); }
-      else { score=Math.max(0,score-20); whistleCd=25; tension=Math.min(100,tension+6); pop(MID,MID-96,'-20 Penalty','#ff6b6b'); say(line('callFined')); }
+      else { score=Math.max(0,score-20); whistleCd=15; tension=Math.min(100,tension+6); pop(MID,MID-96,'-20 Penalty','#ff6b6b'); say(line('callFined')); }
     };
     ask({title:'Phone ashche!',text:'"Boro sir er gari age charen!" ('+NAMES[a]+')',aiPick:0,fallback:refuse,options:[
       {label:'Ji sir',hint:'Lights locked, jam grows',run:obey},

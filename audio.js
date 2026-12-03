@@ -49,8 +49,9 @@ const Sound=(()=>{
     cart(t){ tone(150,t,.18,.05,'triangle',fx,110); burst(t+.05,.12,.04,'bandpass',500,fx); },
     siren(t){ tone(660,t,.5,.04,'triangle',fx,980); tone(980,t+.5,.5,.04,'triangle',fx,660); },
     vip(t){ for(let i=0;i<4;i++) tone(520,t+i*.22,.2,.045,'sawtooth',fx,1040); },
-    whistle(t){ for(let i=0;i<9;i++) tone(i%2?2750:2450,t+i*.04,.06,.06,'sine',fx); tone(2650,t+.4,.28,.06,'sine',fx); },
-    short(t){ for(let i=0;i<4;i++) tone(i%2?2750:2450,t+i*.035,.05,.045,'sine',fx); },
+    /* a police pea whistle: a fast warble with some breath in it */
+    whistle(t){ for(let i=0;i<10;i++) tone(i%2?2850:2420,t+i*.032,.05,.13,'sine',fx); tone(2700,t+.34,.36,.14,'sine',fx,2600); tone(2760,t+.34,.36,.06,'triangle',fx,2660); burst(t,.7,.07,'bandpass',2700,fx); },
+    short(t){ for(let i=0;i<5;i++) tone(i%2?2850:2420,t+i*.032,.05,.1,'sine',fx); burst(t,.18,.05,'bandpass',2700,fx); },
     argue(t){ burst(t,.18,.16,'lowpass',900,fx); for(let i=0;i<5;i++) tone(150+Math.random()*190,t+.15+i*.11,.1,.035,'sawtooth',fx,120+Math.random()*120); },
     bonus(t){ [659,784,988,1319].forEach((f,i)=>tone(f,t+i*.08,.2,.05,'triangle',fx)); },
     click(t){ tone(900,t,.05,.035,'square',fx,500); },

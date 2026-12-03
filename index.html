@@ -299,6 +299,7 @@ let cars, signal, score, time, tension, backlog, ai, aiAxis, aiTimer, over=false
 let best=0, honkWait=0, sirenWait=0, msgTimer=0, since=0;
 const LEVELS={easy:{base:.45,ramp:.0063,stress:.58},normal:{base:.58,ramp:.0098,stress:.82},hard:{base:.8,ramp:.0148,stress:1.05}};
 let level='normal', vip, nextVip, rain, nextRain, whistleCd, whistleFx;
+const WHISTLE_WAIT=8; /* seconds to get your breath back */
 const bestKey=()=>daily?'dtc-daily-'+today():level==='normal'?'dtc-best':'dtc-best-'+level;
 function loadBest(){ best=0; try{best=+localStorage.getItem(bestKey())||0}catch(e){} }
 loadBest();
@@ -462,17 +463,17 @@ function runEvents(dt){
 function whistle(soft){ whistleFx=.8; Sound.play(soft?'short':'whistle'); }
 function useWhistle(){
   if(over||paused) return;
-  if(march){ say(line('motiBusy')); note('Moti bhai is busy'); return; }
-  if(whistleCd>0){ note('Whistle ready in '+Math.ceil(whistleCd)+'s'); return; }
+  if(march){ Sound.play('short'); say(line('motiBusy')); note('Moti bhai is busy'); return; }
+  if(whistleCd>0){ Sound.play('short'); note('Whistle ready in '+Math.ceil(whistleCd)+'s'); return; }
   const loud=cars.filter(c=>c.argue>0);
   if(!loud.length&&!(cow&&!cow.leaving)&&!hawk){
     /* nothing else to shout at: a michil gets Moti bhai in person */
-    if(protest){ if(choice&&choice.title.startsWith('Rickshaw')){ choice=null; paintChoice(); } sendMoti(); }
-    else { say(line('noArgue')); note('Nothing to whistle at'); }
+    if(protest){ whistle(); if(choice&&choice.title.startsWith('Rickshaw')){ choice=null; paintChoice(); } sendMoti(); }
+    else { whistle(true); say(line('noArgue')); note('Nothing to whistle at'); }
     return;
   }
   loud.forEach(c=>c.argue=0);
-  tension=Math.max(0,tension-6); whistleCd=18; whistle();
+  tension=Math.max(0,tension-6); whistleCd=WHISTLE_WAIT; whistle();
   bubbles=[{x:MID,y:MID,t:1.4,text:line('bubble')}];
   say(line('whistle'));
   shoo();
@@ -726,7 +727,7 @@ addEventListener('keydown',e=>{
   /* Physical key positions, so WASD works on any keyboard language. */
   const k={ArrowUp:'N',ArrowRight:'E',ArrowDown:'S',ArrowLeft:'W',KeyW:'N',KeyD:'E',KeyS:'S',KeyA:'W'}[e.code];
   if(k){ e.preventDefault(); if(!e.repeat) flip(k); }
-  else if(e.code==='KeyQ'){ if(ai) note('Take over first (T)'); else useWhistle(); }
+  else if(e.code==='KeyQ'){ if(e.repeat) return; if(ai){ Sound.play('short'); note('Take over first (T)'); } else useWhistle(); }
   else if(e.code==='Space'&&e.target.tagName!=='BUTTON'){ e.preventDefault(); pair(null); }
 });
 
